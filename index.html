@@ -187,6 +187,9 @@
       <button class="btn" data-branch="stop">ラッシュ止め</button>
       <button class="btn" data-branch="punish">大きな反撃</button>
     </div>
+    <div class="filter-group">
+      <button class="btn" data-branch="ken">対ケン</button>
+    </div>
   </div>
   <div class="filter-group">
     <button class="btn" id="openAll">すべて開く</button>
@@ -218,6 +221,7 @@
   <span>※ 数値は最速入力・持続初段が基準。コンボや起き攻めは距離・画面位置・受け身で変わります。カウンターは+2F、パニカンは+4Fで計算しています。</span>
   <span>※ 参考：<a href="https://wiki.supercombo.gg/w/Street_Fighter_6/Marisa">SuperCombo Wiki</a> / <a href="https://dood.gg/en/street-fighter-6/marisa/">dood</a>。実機では未検証です。</span>
   <span>※ 動画：<a href="https://www.youtube.com/watch?v=cCZ1Mi5uUCk">レイ / Ray さんのマリーザ解説</a>（2026年8〜12月公開）</span>
+  <span>※ 対ケン：数値は<a href="https://www.streetfighter.com/6/ja-jp/character/ken/frame">公式フレーム表</a>（2026年12月24日時点）。動画は調整前のもの：<a href="https://www.youtube.com/watch?v=SLgesYfM37A">シュート選手</a>（2023年11月）/ <a href="https://www.youtube.com/watch?v=YHWgYA9b2b4">ナウマン選手</a>（2025年1月）/ <a href="https://www.youtube.com/watch?v=-kRnG71NyHY">スト6初心者応援チャンネル</a>（2025年6月）/ <a href="https://www.youtube.com/watch?v=CDKb8rC7JSs">おらりん選手</a>（2025年8月）</span>
   <span>※ 非公式のファンサイトです。Street Fighter 6 © CAPCOM</span>
 </div>
 
@@ -691,6 +695,124 @@ const TREE_DATA = {
               { label: "反撃できないことがある相手", video: "m193", sub: "JP / ディージェイ / ダルシム / A.K.I.（距離による）", tone: "neutral" }
             ] }
           ] }
+      ] },
+    { id: "taisaku", label: "キャラ対策", tone: "branch", group: true, children: [
+        { id: "ken", label: "対ケン", sub: "開幕はケンの2中Kに注意", tone: "branch", children: [
+            { label: "立ち回り", tone: "info", children: [
+              { label: "ケンの2中K（発生7F・下段）> CR を警戒", video: "w194", sub: "ケンのDゲージが多いうちは、2中Kの届く距離でしゃがみガードを増やす", tone: "guard" },
+              { label: "2中Pをガードさせた後（-2F）", video: "t238", sub: "2中K・5中Kも同じ", tone: "guard", children: [
+                { label: "最速2弱P（ケンの2中Kに勝つ）", tone: "hit" }
+              ] },
+              { label: "6中P・5強Pをガードさせた後（-3F）", video: "t230", sub: "5強Kも同じ", tone: "guard", children: [
+                { label: "ジャンプはケンの2中Kに間に合わない", tone: "neutral" },
+                { label: "最速2弱Pもケンの2中Kと相打ち", tone: "neutral" },
+                { label: "しゃがみガード", tone: "info" }
+              ] },
+              { label: "後ろジャンプを減らす", video: "t259", sub: "着地にケンの5強K > 奮迅竜巻が入る", tone: "neutral" },
+              { label: "波動拳", tone: "neutral", children: [
+                { label: "近めで読んだら 前ジャンプ / インパクト", video: "h30", tone: "hit" },
+                { label: "遠くからは跳ばない（ラッシュ昇龍拳で落とされる）", video: "h36", tone: "neutral" },
+                { label: "近距離でガード：5弱K", sub: "弱波動拳 -7F / 中波動拳 -9F / 強波動拳 -11F", next: "d31", video: "c371", tone: "hit" }
+              ] }
+            ] },
+            { label: "迅雷脚", tone: "info", children: [
+              { label: "ケンの2中K > 迅雷脚", sub: "2中Kからのキャンセルを見たとき", tone: "guard", children: [
+                { label: "インパクト", video: "t141", sub: "2中K > CR / 急停止にはインパクトを返される", tone: "hit" }
+              ] },
+              { label: "弱迅雷脚をガード（-11F）", tone: "guard", children: [
+                { label: "近い：2弱P（パニカン）> 4強P > 強ディマ派生", video: "c18", sub: "派生にも割り込める", next: "hd", tone: "hit" },
+                { label: "2弱Pが届かない：5弱K（パニカン）> 弱ディマ派生", video: "t84", sub: "派生なしのとき。弱ディマが届かなければ5弱Kで止める", next: "d31", tone: "hit" }
+              ] },
+              { label: "中迅雷脚をガード（-7F）", sub: "下段派生は4F暴れに勝つ", tone: "guard", children: [
+                { label: "派生なしを読む：5弱K（パニカン）> 弱ディマ派生", video: "t84", next: "d31", tone: "hit" },
+                { label: "しゃがみガードから、下段派生に合わせて届く小技", video: "h303", sub: "2弱P、遠ければ5弱K。下段はガードになり、中段には当たる。派生なしはガードされることもある", tone: "hit" },
+                { label: "下段派生にジャストパリィ", video: "w577", sub: "派生なしの投げに負ける", tone: "info" },
+                { label: "SA2 / SA3で割り込む", sub: "派生なしだとガードされる", tone: "neutral" }
+              ] },
+              { label: "強迅雷脚をガード（-2F）", sub: "反撃なし", tone: "guard", children: [
+                { label: "しゃがみガードから、下段派生に合わせて届く小技", video: "h303", tone: "hit" }
+              ] },
+              { label: "派生をガード", tone: "guard", children: [
+                { label: "下段・風鎌蹴り（-5F）> 2中P / 5中P", video: "h351", sub: "ケンの4F暴れに勝つ。OD昇龍拳には負ける", tone: "hit" },
+                { label: "中段・轟雷落とし（-3F）", sub: "反撃なし", tone: "neutral" },
+                { label: "上段・閃火脚", sub: "しゃがみに当たらない。ガードすると-3F", tone: "neutral" },
+                { label: "ODの締め・火砕蹴（-12F / 閃火脚からは-20F）> 4強P", next: "hd", video: "c18", tone: "hit" }
+              ] },
+              { label: "端で固められた", tone: "guard", children: [
+                { label: "ジャストパリィ > 生DR > 投げ > エンフォルド重ね", video: "t114", tone: "mix" }
+              ] },
+              { label: "自分がバーンアウト中（中迅雷脚 > 下段派生が連ガ）", video: "w785", tone: "guard", children: [
+                { label: "下段派生に合わせて届く小技を押す", sub: "下段はガードのまま、中段には当たる。派生なしはガードされることもある", tone: "hit" }
+              ] }
+            ] },
+            { label: "龍尾脚", tone: "info", children: [
+              { label: "強龍尾脚（発生28F・立ちガードでG+1）", sub: "しゃがみガードはさらに不利。ガードする前に止める", tone: "guard", children: [
+                { label: "読んで垂直ジャンプ", video: "h131", tone: "hit" },
+                { label: "見てからインパクト", video: "h113", sub: "遅れるとインパクトを返される", tone: "hit" },
+                { label: "立ちガードした後", video: "h72", tone: "guard", children: [
+                  { label: "投げを読む：最速2弱P", tone: "hit" },
+                  { label: "打撃を読む：ガード", tone: "info" }
+                ] }
+              ] },
+              { label: "弱龍尾脚をガード（-4F）：2弱P", tone: "guard" },
+              { label: "中龍尾脚（-8F）・OD（-9F）・奮迅（-8F）をガード：4強P > 強ディマ派生", video: "c18", next: "hd", tone: "hit" }
+            ] },
+            { label: "奮迅脚", tone: "info", children: [
+              { label: "基本は立ちガード", video: "h483", sub: "下段の派生がない", tone: "guard" },
+              { label: "見てからのインパクトは控える", video: "t150", sub: "急停止されると隙になる", tone: "neutral" },
+              { label: "踏み込み前蹴りをガード（-4F）：2弱P", sub: "SAでキャンセルできる", tone: "guard" }
+            ] },
+            { label: "ガード後の反撃候補", sub: "発生が間に合う技。距離によっては届かない", tone: "info", children: [
+              { label: "OD昇龍拳（-40F）・SA3（-40F）・強昇龍拳（-36F）", sub: "中昇龍拳（-28F）・奮迅昇龍拳（-35F）・OD竜巻（-61F）も同じ", tone: "guard", children: [
+                { label: "溜め5強P > 6強K > 強ディマ派生 > 溜め5強P > 5強P派生（+42F）", video: "k204", next: "aft", tone: "hit" }
+              ] },
+              { label: "SA1（-24F）・弱昇龍拳（-23F）", sub: "溜め5強Pは猶予0〜1F", tone: "guard", children: [
+                { label: "5強P（パニカン）> 5中P TC > 中ディマ派生（+36F）", video: "c464", next: "d36", tone: "hit" }
+              ] },
+              { label: "SA2（-5F）", sub: "ガードバックが大きく、反撃は難しい", tone: "neutral" },
+              { label: "弱竜巻（-14F）・中竜巻（-12F）・強竜巻（-12F）", tone: "guard", children: [
+                { label: "4強P（パニカン）> 強ディマ派生", video: "c18", next: "hd", tone: "hit" }
+              ] },
+              { label: "奮迅竜巻（-9F）", tone: "guard", children: [
+                { label: "4強P（パニカン）> 強ディマ派生", next: "hd", tone: "hit" }
+              ] },
+              { label: "ケンの2強K（-10F）", tone: "guard", children: [
+                { label: "6中P（パニカン）> 5弱K > 弱ディマ派生（+31F）", video: "c371", next: "d31", tone: "hit" }
+              ] },
+              { label: "ケンの5中P > 5強P（-14F）", sub: "必殺技でキャンセルできる", tone: "guard", children: [
+                { label: "止めたとき：5強P（パニカン）> 5中P TC > 中ディマ派生（+36F）", video: "c464", next: "d36", tone: "hit" }
+              ] },
+              { label: "ケンの5中K > 5中K（-12F）", video: "h497", sub: "3段目を出して反撃を潰すことがある。3段目は-11F", tone: "guard", children: [
+                { label: "2中P（パニカン）> 中クアドリガ（+37F）", video: "n52", sub: "しゃがみ攻撃なら3段目が当たらないとされる", next: "q37", tone: "hit" }
+              ] },
+              { label: "ケンの5強K（-4F）：2弱P", tone: "guard" }
+            ] },
+            { label: "攻めるとき", tone: "info", children: [
+              { label: "ケンの切り返し：OD昇龍拳（6F）/ SA1（7F）/ SA3（7F）", sub: "OD以外の昇龍拳は、地上の攻撃に無敵がない", tone: "neutral" },
+              { label: "ケンのDゲージが2本以上：止めてガードを混ぜる（OD昇龍拳読み）", tone: "info" },
+              { label: "ガードさせた2中P > CR > 4強P は割り込まれる", sub: "1F空き。2弱P / 5弱Pなら連ガ", tone: "guard" },
+              { label: "端でケンにSA1がある：溜め4強Pを控える", video: "t333", sub: "SA1で位置を入れ替えられる", tone: "neutral" }
+            ] },
+            { label: "ケンの起き攻め", tone: "info", children: [
+              { label: "奮迅昇龍拳で倒された：その場受け身", video: "w410", sub: "後ろ受け身はシミーされやすい", tone: "guard" },
+              { label: "投げを重ねられる", tone: "guard", children: [
+                { label: "バクステ（15Fまで投げ無敵）", video: "w281", tone: "info" },
+                { label: "端：前ジャンプで入れ替わる", video: "w348", tone: "info" },
+                { label: "打撃を読む：ジャストパリィ", video: "w295", tone: "info" }
+              ] },
+              { label: "端：奮迅竜巻 > 前ステ > インパクト", video: "h460", sub: "起き上がりに重なる", tone: "guard", children: [
+                { label: "インパクトを返す", tone: "hit" }
+              ] },
+              { label: "奮迅竜巻 > 2弱P空振り > 奮迅脚の中段", video: "h472", tone: "guard", children: [
+                { label: "立ちガード（急停止からの投げに注意）", tone: "info" }
+              ] }
+            ] },
+            { label: "ケン側の狙い", tone: "info", children: [
+              { label: "ジャンプと生DRを散らし、対空を遅らせる", video: "o14", tone: "neutral" },
+              { label: "グラディウス対空に、空中攻撃を出さずに着地", video: "o73", sub: "ケンの5強Kが入る。溜めグラディウスには投げ", tone: "neutral" },
+              { label: "端でのバックジャンプ空対空に、早めのJ強P", video: "o177", tone: "neutral" }
+            ] }
+          ] }
       ] }
   ]
 };
@@ -879,7 +1001,11 @@ const VIDEOS = {
   n: "8BvuYDaZx4Q", // 立ち回り
   k: "K8LpM8DOIPM", // 初心者向け
   m: "Lo8j2g4TAjg", // 重要知識
-  u: "jZY8AobRSIE"  // 12月17日の調整点
+  u: "jZY8AobRSIE", // 12月17日の調整点
+  t: "SLgesYfM37A", // シュート選手の対ケン（2023年11月）
+  h: "-kRnG71NyHY", // ケン対策（2025年6月）
+  w: "YHWgYA9b2b4", // ナウマン選手のケン対策（2025年1月）
+  o: "CDKb8rC7JSs"  // おらりん選手のマリーザ対策（2025年8月）
 };
 const videoUrl = v => `https://www.youtube.com/watch?v=${VIDEOS[v[0]]}&t=${v.slice(1)}s`;
 
@@ -1039,7 +1165,7 @@ function render() {
 
 const STRENGTH_CLASS = { "弱": "str-l", "中": "str-m", "強": "str-h" };
 // 「中央」「中距離」「強制」などは技の強度ではないため、後ろに続く語で限定する
-const STRENGTH_RE = /(?:溜め)?(?:J|\d)?([弱中強])(?:[PK](?:派生)?|ディマ(?:派生)?|グラディウス|クアドリガ|ファランクス|(?=（発生|\d+F|Hit|・(?:中|強|溜め)))/g;
+const STRENGTH_RE = /(?:溜め)?(?:J|\d)?([弱中強])(?:[PK](?:派生)?|ディマ(?:派生)?|グラディウス|クアドリガ|ファランクス|迅雷脚|龍尾脚|昇龍拳|波動拳|竜巻|(?=（発生|\d+F|Hit|・(?:中|強|溜め)))/g;
 
 function colorStrength(str) {
   return escapeHtml(str).replace(STRENGTH_RE, (m, s) => `<tspan class="${STRENGTH_CLASS[s]}">${m}</tspan>`);
