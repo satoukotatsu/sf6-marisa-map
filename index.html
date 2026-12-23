@@ -163,12 +163,14 @@
       <button class="btn active" data-branch="all">すべて</button>
       <button class="btn" data-branch="oki">置き技</button>
       <button class="btn" data-branch="sashi">差し込み技</button>
+      <button class="btn" data-branch="mamori">対空・守り</button>
     </div>
     <div class="filter-group">
       <button class="btn" data-branch="2mp">2中P</button>
       <button class="btn" data-branch="5mp">5中P</button>
       <button class="btn" data-branch="5h">5強P / 5強K</button>
       <button class="btn" data-branch="light">2弱P / 5弱K</button>
+      <button class="btn" data-branch="4hp">溜め4強P</button>
       <button class="btn" data-branch="gladius">グラディウス</button>
     </div>
     <div class="filter-group">
@@ -179,6 +181,11 @@
       <button class="btn" data-branch="quad">クアドリガ</button>
       <button class="btn" data-branch="phal">ファランクス</button>
       <button class="btn" data-branch="jump">飛び込み</button>
+    </div>
+    <div class="filter-group">
+      <button class="btn" data-branch="aa">対空</button>
+      <button class="btn" data-branch="stop">ラッシュ止め</button>
+      <button class="btn" data-branch="punish">大きな反撃</button>
     </div>
   </div>
   <div class="filter-group">
@@ -210,7 +217,7 @@
   <span>※ 暴れ潰し = わざと隙間を空け、ボタンを押した相手に打ち勝つ連携。4Fの小技に対し、隙間1〜3Fは勝ち / 4Fは相打ち / 5F以上は負け（隙間 = 発生 − 有利F）</span>
   <span>※ 数値は最速入力・持続初段が基準。コンボや起き攻めは距離・画面位置・受け身で変わります。カウンターは+2F、パニカンは+4Fで計算しています。</span>
   <span>※ 参考：<a href="https://wiki.supercombo.gg/w/Street_Fighter_6/Marisa">SuperCombo Wiki</a> / <a href="https://dood.gg/en/street-fighter-6/marisa/">dood</a>。実機では未検証です。</span>
-  <span>※ 動画：<a href="https://www.youtube.com/watch?v=cCZ1Mi5uUCk">レイ / Ray さんのマリーザ解説</a>（2026年8〜9月公開）</span>
+  <span>※ 動画：<a href="https://www.youtube.com/watch?v=cCZ1Mi5uUCk">レイ / Ray さんのマリーザ解説</a>（2026年8〜12月公開）</span>
   <span>※ 非公式のファンサイトです。Street Fighter 6 © CAPCOM</span>
 </div>
 
@@ -279,13 +286,7 @@ const TREE_DATA = {
                 {
                   label: "生DR > 4強P > 強ファランクス〆（+42F・運び＆詐欺飛び）", video: "c903",
                   tone: "info",
-                  children: [
-                    {
-                      label: "最速前J > 低めJ強P / J強K（5F以上無敵を詐欺飛び）", video: "s412",
-                      sub: "※着地ガード後、ガードさせていれば打撃・投げ・エンフォルドの択",
-                      tone: "info"
-                    }
-                  ]
+                  next: "ph"
                 },
                 {
                   label: "端：溜め5強P > 5強P派生（+42F・詐欺飛び）", video: "c894", next: "sj",
@@ -297,6 +298,13 @@ const TREE_DATA = {
                 }
               ]
             },
+            { label: "(カウンター) CR 6強K > 4強P > 強ディマ派生", video: "c223", next: "hd", tone: "hit" },
+            { label: "(差し返し・パニカン)", video: "n52", tone: "hit", children: [
+          { label: "CR 6強K > 4強P > 強ディマ派生", next: "hd", tone: "hit" },
+          { label: "Dゲージが少ない：中クアドリガ（+37F）", next: "q37", tone: "hit" },
+          { label: "端：ODクアドリガ > 4強P > 強グラディウス（+36F）", video: "c274", next: "glad", tone: "hit" }
+        ] },
+            { label: "SA3まで：ラッシュ5中K > 4強P > ラッシュ5中K > 4強P > 強ディマ派生 > 強グラディウス > SA3", video: "c234", tone: "hit" },
             {
               label: "(ガード時) 2中P > CR（最速+7F相当）",
               tone: "guard",
@@ -306,7 +314,11 @@ const TREE_DATA = {
                   tone: "guard",
                   
                 },
-                {
+                { label: "CR > 少し遅らせて2中P（ファジー行動に勝つ）", video: "n33", tone: "guard", children: [
+          { label: "(カウンター) 4強P > 強ディマ派生", video: "c201", next: "hd", tone: "hit" },
+          { label: "(ガード時) 投げ間合いで攻め継続", next: "g2", tone: "guard" }
+        ] },
+            {
                   label: "CR > 5弱P（連ガ・G+2F）", next: "g2",
                   tone: "guard"
                 },
@@ -352,8 +364,10 @@ const TREE_DATA = {
                   sub: "※強グラディウス(22F)は通常Hitで繋がらない",
                   tone: "hit"
                 },
-                {
-                  label: "ODディマ派生（+58Fバウンド）> 溜め5強P > 5強P派生 / SA3", video: "c137",
+                { label: "SA3まで：中グラディウス > SA3", video: "k79", tone: "hit" },
+            { label: "SA3まで（ゲージ使用）：ラッシュ4強P > ラッシュ6強K > 4強P > 強ディマ派生 > 強グラディウス > SA3", video: "c152", tone: "hit" },
+            {
+                  label: "ODディマ派生（+58Fバウンド）> 溜め5強P > 5強P派生 / SA3", video: "c137", next: "odd",
                   tone: "hit"
                 }
               ]
@@ -381,10 +395,27 @@ const TREE_DATA = {
               children: [
                 { label: "通常5強P Hit > 5強P派生（ヘビィーワンツー）", tone: "hit" },
                 { label: "溜め5強P 通常Hit > 5中P TC > 中ディマ派生（+36F）", next: "d36", tone: "hit" },
+                { label: "5強P カウンター > 2弱P > 弱ディマ派生（+31F）", video: "c457", next: "d31", tone: "hit" },
                 { label: "5強P パニカン > 5中P TC > 中ディマ派生（+36F）", video: "c464", next: "d36", tone: "hit" },
                 { label: "溜め5強P パニカン > 6強K > 強ディマ派生", video: "c845", next: "hd", tone: "hit" },
-                { label: "溜め5強P パニカン > 4強P > 強ディマ派生 > 生DR 4強P > 強ファランクス（+42F）", next: "sj", tone: "info" },
-                { label: "ガード時：通常(-3F)は立ち回りへ / 溜め(+5F)は攻め継続", tone: "guard" }
+                { label: "溜め5強P パニカン > 4強P > 強ディマ派生 > 生DR 4強P > 強ファランクス（+42F）", next: "ph", tone: "info" },
+            { label: "5強P パニカン・SA3まで：5中P TC > ラッシュ4強P > ラッシュ6強K > 4強P > 強ディマ派生 > 強グラディウス > SA3", video: "c473", tone: "hit" },
+                { label: "(ガード時) 通常 G-3F", tone: "guard", children: [
+          { label: "6F以上の打ち返しを読む：5強P派生", video: "n133", tone: "hit" },
+          { label: "先端ガードで小技の打ち返しを読む：5中P", video: "n126", tone: "hit" },
+          { label: "5強P派生までガード（G+2F・Dゲージ1本削り）", video: "n140", tone: "guard", children: [
+            { label: "8F以上の中攻撃を読む：6中P", video: "n146", tone: "hit" },
+            { label: "6Fの中攻撃を読む：5中P", video: "n155", tone: "hit" }
+          ] },
+          { label: "止める > 立ち回りに戻る", tone: "neutral" }
+        ] },
+                { label: "(ガード時) 溜め G+5F", tone: "guard", children: [
+          { label: "5強P派生（連ガ・G+4F）", video: "n175", tone: "guard", children: [
+            { label: "4強P（暴れと相打ち）> ガード時は弱グラディウス（連ガ）", video: "n181", tone: "guard" },
+            { label: "距離が離れている：5中P（暴れ潰し）", video: "n195", tone: "hit" }
+          ] },
+          { label: "投げ / 打撃で攻め継続", tone: "mix" }
+        ] }
               ]
             },
             {
@@ -394,9 +425,16 @@ const TREE_DATA = {
                 { label: "パニカンHit > 生DR > 6強K > 6強K派生 > 中ディマ派生 > 2強K", video: "c528", tone: "hit" },
                 { label: "パニカンHit（ゲージ使用）> 生DR 6強K派生 > 生DR 5弱K > 強ディマ派生 > 追撃", video: "c540", tone: "hit" },
                 { label: "端：パニカンHit > ODクアドリガ > 4強P > 強グラディウス（+36F）", video: "c715", next: "glad", tone: "hit" },
+            { label: "パニカンHit・SA3まで：ラッシュ6強K > ラッシュ6強K派生 > ラッシュ5弱K > ラッシュ4強P > 強ディマ派生 > 溜め6強K > 強クアドリガ > SA3", video: "c602", tone: "hit" },
+            { label: "端：パニカンHit・SA3まで：ODクアドリガ > 4強P > ラッシュ6強K派生 > ラッシュ4強P > ラッシュ6強K派生 > 中グラディウス > SA3", video: "c724", tone: "hit" },
                 { label: "通常Hit(+1F) / ガード(-3F) > 立ち回りに戻る", tone: "neutral" }
               ]
-            }
+            },
+            { label: "溜め2強K（Hit時 受け身不可）", video: "u68", tone: "hit", children: [
+          { label: "6中P空振り > +5F投げ（飛びにODディマが確定）", video: "u73", tone: "mix" },
+          { label: "前ステ+13F > 5中K重ね / エンフォルド", tone: "mix" },
+          { label: "(パニカン) 前ステ > 2弱P空振り = +13F", video: "u94", tone: "oki" }
+        ] }
           ]
         },
         {
@@ -414,12 +452,24 @@ const TREE_DATA = {
                 { label: "端：2中P空振り > 2弱K / 投げ", tone: "mix" }
               ]
             },
+            { label: "(2弱P パニカン) 2中P > 弱クアドリガ（+35F）", video: "c12", next: "q35", tone: "hit" },
+            { label: "(2弱P パニカン) 4強P > 強ディマ派生", video: "c18", next: "hd", tone: "hit" },
+            { label: "(2弱P パニカン・SA3まで) 4強P > ラッシュ5中K > 4強P > ラッシュ5中K > 4強P > 強ディマ派生 > 強グラディウス > SA3", video: "c27", tone: "hit" },
+            { label: "(5弱P > 5弱P(TC) カウンター) 弱クアドリガ（+35F）", video: "c83", next: "q35", tone: "hit" },
             {
               label: "(ガード時) 刻み > 投げ / 距離が離れたら立ち回りへ",
               tone: "neutral"
             }
           ]
         },
+        { id: "4hp", label: "溜め4強P（攻め継続）", sub: "起き攻めで重ねる / G+4F", tone: "branch", children: [
+          { label: "(Hit時) 4強P > 強ディマ派生", video: "c378", next: "hd", tone: "hit" },
+          { label: "(Hit時・SA3まで) 4強P > ラッシュ5中K > 4強P > ラッシュ5強P > 5中P TC > 中グラディウス > SA3", video: "c388", tone: "hit" },
+          { label: "(ガード時 G+4F・投げ間合いの外)", tone: "guard", children: [
+            { label: "5中P > 5中P(TC)（隙間3F・4F暴れに勝つ）", tone: "hit" },
+            { label: "様子見", tone: "info" }
+          ] }
+        ] },
         {
           id: "gladius",
           label: "弱・中・強・溜め・ODグラディウス", video: "n280",
@@ -471,20 +521,37 @@ const TREE_DATA = {
             { label: "(遠めHit) 2中P > 弱クアドリガ（+35F）", next: "q35", tone: "hit" },
             { label: "(ガード時 G+2F)", next: "g2", tone: "guard" }
           ]},
+          { label: "DR 2弱K（下段）", video: "n349", sub: "当てに行く下段", tone: "neutral", children: [
+            { label: "(Hit時) 5弱K > 弱ディマ派生（+31F）", video: "c70", next: "d31", tone: "hit" },
+            { label: "(パニカン) 6中P > 強K派生（立ち）/ 強P派生（しゃがみ）", video: "c77", next: "dr", tone: "hit" }
+          ]},
           { label: "DR 2中P（発生8F・H+7 / G+2）", tone: "neutral", children: [
             { label: "(Hit時) 5中P > 5中P(TC) > 中ディマ派生（+36F）", video: "c193", next: "d36", tone: "hit" },
-            { label: "(ガード時 G+2F)", next: "g2", sub: "※後ろ歩きで投げが届かないキャラがいる", tone: "guard" }
+            { label: "(ガード時 G+2F)", next: "g2", sub: "※後ろ歩きで投げが届かない：ジェイミー / キンバリー / キャミィ / 春麗 / 豪鬼 / 舞 / エレナ / ヤスミン", tone: "guard" }
           ]},
           { label: "DR 5強P（発生12F・H+7 / G+1）", video: "n375", sub: "遅いので、止めに来ない相手に", tone: "neutral", children: [
             { label: "(Hit時) 5中P > 5中P(TC) > 中ディマ派生（+36F）", next: "d36", tone: "hit" },
+            { label: "(カウンター) 4強P > 強ディマ派生", video: "c517", next: "hd", tone: "hit" },
             { label: "(ガード時 G+1F)", next: "g1", tone: "guard" }
           ]},
-          { label: "DR 6中P（発生9F・H+6 / G+1）", sub: "リーチ重視", tone: "neutral", children: [
+          { label: "DR 5中P（判定が強く、止められにくい）", video: "n362", tone: "neutral", children: [
+          { label: "(カウンター) 4強P > 強ディマ派生", next: "hd", tone: "hit" },
+          { label: "(カウンター) 5中P > 5中P(TC) > 中ディマ派生（+36F）", next: "d36", tone: "hit" }
+        ] },
+            { label: "DR 溜め5強K（ラッシュ止めを読んだとき）", video: "n384", tone: "neutral", children: [
+          { label: "(パニカン) 生DR > 6強K派生 > 中ディマ派生 > 2強K", video: "c528", tone: "hit" }
+        ] },
+            { label: "DR 6中P（発生9F・H+6 / G+1）", sub: "リーチ重視", tone: "neutral", children: [
             { label: "(Hit時) 2弱P > 弱ディマ派生（+31F）", next: "d31", tone: "hit" },
             { label: "(カウンター・パニカン) 4強P > 強ディマ派生", next: "hd", tone: "hit" },
             { label: "(ガード時 G+1F)", next: "g1", tone: "guard" }
           ]},
-          { label: "DR > 投げ（固まる相手に）", next: "thr", tone: "mix" },
+          { label: "DR 3強P（中段）で倒し切り", video: "m203", sub: "相手の残り体力の長さを、下のDゲージの本数で測る", tone: "neutral", children: [
+          { label: "6本以下：2弱P > CA", video: "m212", tone: "hit" },
+            { label: "5.5本以下：2弱P > 弱ディマ > CA / 2弱P > SA3（難しい）", video: "m235", tone: "hit" },
+          { label: "5本以下：2弱P > 弱ディマ > SA3", video: "m252", tone: "hit" }
+        ] },
+            { label: "DR > 投げ（固まる相手に）", next: "thr", tone: "mix" },
           { label: "DR > 2弱P空振り / 止めてガード（無敵技読み）", tone: "info" }
         ]},
         { id: "6mp", label: "6中P（踏み込み・中距離）", video: "n76", sub: "発生9F / H+2 / G-3 / 必殺技・CR不可（TCのみ）", tone: "branch", children: [
@@ -493,7 +560,11 @@ const TREE_DATA = {
           { label: "(カウンター) 2弱P > 弱ディマ派生（+31F）", video: "c363", next: "d31", tone: "hit" },
           { label: "(パニカン) 強K派生（強制立ちで確定・+49F）", next: "dr", tone: "hit" },
           { label: "(パニカン) 5弱K > 弱ディマ派生（+31F）", video: "c371", next: "d31", tone: "hit" },
-          { label: "(ガード時) 派生せず止める（-3F）> 立ち回りに戻る", tone: "guard" }
+          { label: "(ガード時) 派生せず止める（-3F）", tone: "guard", children: [
+          { label: "最速の小技を読む：ジャストパリィ", video: "n89", tone: "info" },
+          { label: "歩き投げ・8Fの中攻撃を読む：最速2弱P", video: "n99", sub: "2中Kが8Fのキャラに特に有効", tone: "hit" },
+          { label: "立ち回りに戻る", tone: "neutral" }
+        ] }
         ]},
         { id: "mk", label: "2中K / 5中K（低リスク）", sub: "どちらもキャンセル不可・G-2F", tone: "branch", children: [
           { label: "2中K（発生9F・下段・H+5）", sub: "後ろ歩きを止める", tone: "neutral", children: [
@@ -511,14 +582,19 @@ const TREE_DATA = {
             { label: "ノーゲージ：中クアドリガ（+37F）", next: "q37", tone: "hit" },
             { label: "ノーゲージ：6強K派生（+52F）> SA2", sub: "※派生はガードされると-12F", tone: "hit" },
             { label: "CR > 4強P > 強ディマ派生", next: "hd", tone: "hit" },
-            { label: "端：ODクアドリガ > 4強P > 中ファランクス（詐欺飛び）", next: "sj", tone: "info" }
+            { label: "端：ODクアドリガ > 4強P > 中ファランクス（詐欺飛び）", next: "ph", tone: "info" }
           ]},
           { label: "(パニカン) 4強P > 強ディマ派生", next: "hd", tone: "hit" },
           { label: "(ガード時)", tone: "guard", children: [
             { label: "単発止め（-2F）> 立ち回りに戻る", tone: "neutral" },
             { label: "弱グラディウス（連ガ・G-5F・Dゲージ削り）", video: "n202", tone: "guard" },
             { label: "CR > 4強P（連ガ・G+3F）", video: "n217", next: "g3", tone: "guard" },
-            { label: "CR > 5強P（連ガ・G+1F）", next: "g1", tone: "guard" }
+            { label: "CR > 5強P（連ガ・G+1F）", next: "g1", tone: "guard" },
+            { label: "CR > エンフォルド（割り込まれない）", video: "n223", tone: "mix" },
+            { label: "CR > 2中K（連ガ・下段）", next: "g2far", tone: "guard" },
+            { label: "CR > 止めてガード（無敵技読み）", tone: "info" },
+            { label: "CR > SA（ドライブリバーサル読み）", tone: "info" },
+            { label: "CR > 2中P（エンフォルドをジャンプで避ける相手に）", video: "n238", tone: "hit" }
           ]}
         ]},
         { id: "quad", label: "クアドリガ（遠めから接近）", sub: "強いほど遅く、遠くまで届く / インパクト・パリィに注意", tone: "branch", children: [
@@ -531,12 +607,12 @@ const TREE_DATA = {
             { label: "(Hit時 +37F)", next: "q37", tone: "oki" },
             { label: "(ガード時 G+1F)", next: "g1", tone: "guard" } ]},
           { label: "OD（発生24F・G-6）：インパクトに勝つ", video: "c980", tone: "neutral", children: [
-            { label: "(Hit時) 壁やられ > 4強P > 中ファランクス（端・詐欺飛び）", next: "sj", tone: "info" } ]},
+            { label: "(Hit時) 壁やられ > 4強P > 中ファランクス（端・詐欺飛び）", next: "ph", tone: "info" } ]},
           { label: "弱・中・強Hit > SA3（ヒット確認20F）", tone: "hit" }
         ]},
         { id: "phal", label: "ファランクス（下段・弾を越える）", sub: "弱25F / 中28F / 強32F / G+3 / 対空無敵技・パリィに負ける", tone: "branch", children: [
           { label: "(Hit時 +42F)", tone: "hit", children: [
-            { label: "端付近：詐欺飛び", next: "sj", tone: "info" },
+            { label: "ファランクス後の起き攻め", next: "ph", tone: "oki" },
             { label: "中央：生DRで接近", next: "dr", tone: "oki" } ]},
           { label: "(ガード時 G+3F)", tone: "guard", children: [
             { label: "2弱P（隙間1F・暴れ潰し）", tone: "guard" },
@@ -557,7 +633,65 @@ const TREE_DATA = {
           { label: "溜めJ強P / 溜めJ強K（Hit 強制ダウン / ガード +12F以上）", tone: "neutral" }
         ]}
       ]
-    }
+    },
+    { id: "mamori", label: "対空・守り", sub: "相手の攻めを止める", tone: "branch", group: true, children: [
+        { id: "aa", label: "対空", sub: "高さと技で使い分ける", tone: "branch", children: [
+            { label: "2強P：基本の対空", video: "n433", tone: "hit", children: [
+              { label: "高さに応じて 6中P / 2強K で追撃", tone: "hit" }
+            ] },
+            { label: "弱ディマ / ODディマ：高リターン", video: "n482", sub: "弱とODは対空無敵。とんおりにも使える", tone: "hit", children: [
+              { label: "派生まで入れる", tone: "hit" }
+            ] },
+            { label: "空対空", tone: "neutral", children: [
+              { label: "バックJ弱P（発生が早い・画面端を保つ）", video: "n445", tone: "hit" },
+              { label: "J中P（反応できるならJ弱Pより高リターン）", video: "n467", tone: "hit" },
+              { label: "J中K（リーチが長い・垂直ジャンプに）", video: "n475", tone: "hit" }
+            ] },
+            { label: "起き上がりに遅らせて溜め2強P", video: "u35", sub: "前ジャンプからの起き攻めに当たる（12月17日の調整後）", tone: "info" },
+            { label: "キャラ対策", tone: "info", children: [
+              { label: "5弱P：ダルシムのワープなど", video: "n412", tone: "hit" },
+              { label: "J弱K：JPのワープ（めくり判定）", video: "n459", tone: "hit" },
+              { label: "グラディウス：キンバリーの肘落とし（手前落ちにも対応）", video: "n504", tone: "hit" }
+            ] }
+          ] },
+        { id: "stop", label: "ラッシュ止め", video: "n295", sub: "止まらない距離や誘う技もあるので、狙いすぎない", tone: "branch", children: [
+            { label: "近い：2弱P / 5弱P", tone: "neutral", children: [
+              { label: "2弱P カウンター > 5弱K > 弱ディマ派生（+31F）", video: "c6", next: "d31", tone: "hit" },
+              { label: "5弱P > 5弱P(TC) カウンター > 弱クアドリガ（+35F）", video: "c83", next: "q35", tone: "hit" }
+            ] },
+            { label: "遠い：2中P / 5中P", tone: "neutral", children: [
+              { label: "2中P カウンター > CR 6強K > 4強P > 強ディマ派生", video: "c223", next: "hd", tone: "hit" },
+              { label: "5中P > 5中P(TC) > 中ディマ派生（+36F）", video: "c130", next: "d36", tone: "hit" }
+            ] }
+          ] },
+        { id: "punish", label: "大きな反撃", sub: "無敵技ガード後・インパクト・スタン", tone: "branch", children: [
+            { label: "無敵技をガード", tone: "info", children: [
+              { label: "溜め5強P > 6強K > 強ディマ派生 > 溜め5強P > 5強P派生（+42F）", video: "k204", next: "aft", tone: "hit" },
+              { label: "SA3まで：溜め5強P > 6強K > 強ディマ派生 > 強グラディウス > SA3", video: "k240", tone: "hit" },
+              { label: "SA3まで（ゲージ使用）：溜め5強P > 6強K > ラッシュ6強K > 4強P > ラッシュ5強P > 5中P TC > 中グラディウス > SA3", video: "c855", tone: "hit" },
+              { label: "端：溜め5強P > 6強K > ODクアドリガ > 4強P > 強グラディウス（+36F）> SA3", video: "k256", tone: "hit" }
+            ] },
+            { label: "インパクトが当たった", tone: "info", children: [
+              { label: "簡単：6強K > 強ディマ派生 > 溜め5強P > 5強P派生（+42F）", video: "k165", next: "aft", tone: "hit" },
+              { label: "溜め4強P > 4強P > 強ディマ派生", video: "c1193", next: "hd", tone: "hit" },
+              { label: "SA3まで：溜め4強P > ラッシュ溜め5強P > 4強P > ラッシュ5中K > 4強P > 強ディマ派生 > 強グラディウス > SA3", video: "c1207", tone: "hit" },
+              { label: "端：溜め4強P > ODクアドリガ > 4強P > 強グラディウス（+36F）", video: "c1233", next: "glad", tone: "hit" }
+            ] },
+            { label: "相手がスタン", tone: "info", children: [
+              { label: "端：溜め6強K > ODクアドリガ > 4強P > 強グラディウス（+36F）", video: "c1245", next: "glad", tone: "hit" }
+            ] },
+            { label: "溜め2強P（パニカン）", tone: "info", children: [
+              { label: "強ディマ派生 > 溜め6強K派生 > 生DR 4強P > 強クアドリガ", video: "c749", tone: "hit" },
+              { label: "SA1まで：溜め2強P > ラッシュ2中P > ラッシュ6強K派生 > 溜め2強P > 溜めSA1", video: "c763", tone: "hit" }
+            ] },
+            { label: "6Fで反撃できる技をガード：5弱P > 弱ディマ派生", video: "m114", sub: "ジェイミー 流酔拳 / マリーザ 弱クアドリガ / ジュリ 中風破 / ディージェイ 中ソバット / ラシード 弱サイクロン", tone: "info" },
+            { label: "相手の2強Kをガード", video: "m169", tone: "info", children: [
+              { label: "基本は 6中P（パニカン）> 5弱K > 弱ディマ派生（+31F）", video: "c371", next: "d31", tone: "hit" },
+              { label: "5強P が届く相手（パニカン）> 5中P TC > 中ディマ派生（+36F）", video: "m181", sub: "マノン / リリー / リュウ / ブランカ / ガイル / ザンギエフ / エド / 豪鬼 / ベガ / エレナ / サガット / イングリッド", next: "d36", tone: "hit" },
+              { label: "反撃できないことがある相手", video: "m193", sub: "JP / ディージェイ / ダルシム / A.K.I.（距離による）", tone: "neutral" }
+            ] }
+          ] }
+      ] }
   ]
 };
 
@@ -593,18 +727,29 @@ const CONT = {
   ],
   // 投げの後
   thr: () => [
-    n("端（+23F）", "oki", [
+    n("端・前投げ（+23F）", "oki", [
       n("生DR 5強P重ね（H+8 / G+2）", "hit", undefined, undefined, "s556"),
       n("生DR > 投げ重ね（猶予2F）", "mix", undefined, undefined, "s576"),
       n("生DR > 2弱P空振り（無敵技・投げ抜け読み）", "info"),
       n("前ステ+1F > 2弱P（4F暴れに勝つ）", "guard")
+    ]),
+    n("端・後ろ投げ", "oki", [
+      n("生DR 5中K重ね（G+2F）", "hit", undefined, undefined, "s588"),
+      n("中段：生DR 3強P（G+1F）", "hit", undefined, undefined, "s607"),
+      n("下段：生DR 2中K重ね（G+2F）", "hit", undefined, undefined, "s623"),
+      n("生DR > 投げ重ね", "mix", undefined, undefined, "s640")
     ]),
     n("中央 > 立ち回りに戻る", "neutral")
   ],
   // エンフォルドの後
   enf: () => [
     n("端（+18F）：生DR 5中K（4Fと相打ち）", "hit"),
-    n("中央（+18F）：生DR 6中P（H+6 / G+1）", "hit")
+    n("中央（+18F）：生DR 6中P（H+6 / G+1）", "hit"),
+    n("生DR > 投げ重ね", "mix", [
+      n("エドのOD無敵技に：生DR 2弱P", "info", undefined, undefined, "m43"),
+      n("ジュリ / キャミィ / ラシードのOD無敵技に：生DR 溜め弱グラディウス", "info", undefined, undefined, "m69"),
+      n("ガイルのOD無敵技に：生DR 溜めODグラディウス", "info", undefined, undefined, "m101")
+    ], "※ジュリ / キャミィ / ガイル / ラシード / エドのOD無敵技は避けられない", "m30")
   ],
   // 生DRでの起き攻め
   drOki: (v = {}) => [
@@ -624,6 +769,10 @@ const CONT = {
       n("(Hit H+4F〜) 2弱P > 弱ディマ派生", "hit"),
       n("(ガード G+1F〜) 2弱P（投げ間合いの外）", "guard")
     ], undefined, v.high),
+    n("打撃：生DR 溜め4強P重ね（G+8F）", "hit", [
+      n("(Hit時) 6強K", "hit"),
+      n("(ガード時) 投げ間合いの外", "guard")
+    ], undefined, v.charge),
     n("投げ：生DR > 投げ重ね", "mix", [n("端は+23F / 投げ抜けを読んだらシミー", "info", undefined, undefined, v.shimmy)], undefined, v.grab),
     n("コマ投げ：生DR > エンフォルド", "mix", undefined, undefined, v.enfold),
     n("様子見：生DR > 止めてガード", "info", [n("無敵技に 溜め5強P(パニカン) > 6強K > 強ディマ派生", "hit", undefined, undefined, "c845")])
@@ -642,13 +791,15 @@ const CONT = {
     n("2中P空振り（+10F）> エンフォルド", "mix")
   ]),
   mid36: () => n("生DR", "oki", [
-    ...CONT.drOki({ mp: "s154", high: "s173", low: "s188", enfold: "s204", grab: "s217", shimmy: "s244" }),
+    ...CONT.drOki({ mp: "s154", high: "s173", low: "s188", enfold: "s204", grab: "s217", shimmy: "s244", charge: "s228" }),
     n("ガード削り：生DR 溜め6強K重ね（H+14 / G+7）", "hit")
   ]),
   d36: () => [CONT.mid36(), CONT.corner36()],
-  glad: () => [n("中央：生DR 5強P重ね（H+7 / G+1）", "hit", undefined, "相手が遠く、投げは届きにくい"), CONT.corner36({ strike: "s451", enfold: "s465", grab: "s509" })],
+  glad: () => [n("中央：生DR 5強P重ね（H+7 / G+1）", "hit", undefined, "相手が遠く、投げは届きにくい"), CONT.corner36({ strike: "s451", enfold: "s465", grab: "s509" }),
+    n("5弱K空振り > 生DR 2弱P重ね（G+4F）", "hit", undefined, "ドライブリバーサルと一部の無敵技に対応", "s477"),
+    n("5弱P空振り > 生DR 2弱K重ね（G+3F）", "hit", undefined, "ドライブリバーサルに対応", "s495")],
   d31: () => [
-    n("生DR", "oki", CONT.drOki({ mp: "s10", high: "s29", low: "s44", enfold: "s59", grab: "s72", shimmy: "s98" })),
+    n("生DR", "oki", CONT.drOki({ mp: "s10", high: "s29", low: "s44", enfold: "s59", grab: "s72", shimmy: "s98", charge: "s82" })),
     n("端", "oki", [
       n("前ステ+9F > 5中P重ね（H+5 / G+2）", "hit"),
       n("5弱P空振り（+12F）> 5中K重ね（H+6 / G±0）", "hit"),
@@ -669,14 +820,40 @@ const CONT = {
     n("(ガード時 +11F) 5中P > 5中P(TC) / 投げ / エンフォルド", "mix"),
     n("(無敵技) 着地してガード > 溜め5強P(パニカン)", "info")
   ], undefined, "s412")],
+  odd: () => [
+    n("生DR 6強K派生 > 前J中P > 5弱K > 5中K重ね（G+1F）", "hit", undefined, "ドライブリバーサルに対応", "s310"),
+    n("生DR 6強K派生 > 前J中P > 5弱K > エンフォルド", "mix", undefined, undefined, "s333")
+  ],
+  aft: () => [
+    n("生DR 5強P", "hit", undefined, undefined, "k179"),
+    n("生DR > 投げ", "mix", undefined, undefined, "k219")
+  ],
+  // ファランクスの後
+  ph: () => [
+    ...CONT.sj(),
+    n("前ステ > 生DR 2中P重ね（G+4F）", "hit", [n("(Hit時) 4強P > 強ディマ派生", "hit")], undefined, "s353"),
+    n("前ステ > 2弱P空振り > 投げ重ね", "mix", undefined, undefined, "s365"),
+    n("5中P空振り > 生DR 2弱P重ね（G+4F）", "hit", [n("(Hit時) 4強P > 強ディマ派生", "hit")], "ドライブリバーサルと一部の無敵技に対応", "s419"),
+    n("2中P空振り > 溜め4強P（G+4F・4F暴れと相打ち）", "hit", undefined, undefined, "s377"),
+    n("2中K空振り > 5中K重ね（G+1F）", "hit", undefined, undefined, "s389"),
+    n("2中K空振り > エンフォルド", "mix", undefined, undefined, "s400"),
+    n("バクステ > 生DR 2弱K重ね（G+3F）", "hit", undefined, "ドライブリバーサルに対応", "s437")
+  ],
   // 強ディマ派生（+56Fバウンド）からの締め
   hd: () => [
     n("ノーゲージ：弱クアドリガ（運び）", "hit", CONT.q38()),
     n("ノーゲージ：強グラディウス（火力・+36F）", "hit", CONT.glad()),
-    n("端付近：生DR 4強P > 強ファランクス（+42F）", "hit", CONT.sj(), undefined, "c903"),
-    n("ノーゲージ：溜め5強P", "hit", undefined, undefined, "c886"),
+    n("端付近：生DR 4強P > 強ファランクス（+42F）", "hit", CONT.ph(), undefined, "c903"),
+    n("ノーゲージ：溜め5強P", "hit", [n("前J > 投げ / 5中P", "mix", undefined, undefined, "s297")], undefined, "c886"),
     n("端・ノーゲージ：溜め5強P > 5強P派生（+42F）", "hit", CONT.sj(), undefined, "c894"),
-    n("端・ノーゲージ：溜め4強P > 弱ファランクス（+42F）", "hit", CONT.sj()),
+    n("端・ノーゲージ：溜め4強P > 弱ファランクス（+42F）", "hit", CONT.ph()),
+    n("追撃せずに起き攻め", "oki", [
+      n("前J > 5中K重ね（G+1F）", "hit", [n("(Hit時) 5中P > 5中P(TC) > 中ディマ派生", "hit")], undefined, "s250"),
+      n("前J > エンフォルド", "mix", undefined, undefined, "s264"),
+      n("2弱P空振り > 前J（詐欺飛び）", "info", undefined, undefined, "s278"),
+      n("3強P空振り > 前J（詐欺飛び）", "info", undefined, undefined, "s287")
+    ]),
+    n("倒し切り：強グラディウス > SA3", "hit", undefined, undefined, "k194"),
     n("倒し切り：弱クアドリガ > SA3", "hit")
   ]
 };
@@ -699,7 +876,10 @@ const collapsible = new Set();
 const VIDEOS = {
   c: "cCZ1Mi5uUCk", // コンボ
   s: "DnhAUfsKonA", // 起き攻め
-  n: "8BvuYDaZx4Q"  // 立ち回り
+  n: "8BvuYDaZx4Q", // 立ち回り
+  k: "K8LpM8DOIPM", // 初心者向け
+  m: "Lo8j2g4TAjg", // 重要知識
+  u: "jZY8AobRSIE"  // 12月17日の調整点
 };
 const videoUrl = v => `https://www.youtube.com/watch?v=${VIDEOS[v[0]]}&t=${v.slice(1)}s`;
 
