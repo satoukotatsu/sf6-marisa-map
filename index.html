@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>スト6 マリーザ 立ち回りマップ</title>
+<meta name="description" content="ストリートファイター6のマリーザについて、置き技と差し込み技からのコンボ・起き攻め・ガード後の択をまとめた非公式マップ" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--background, #111827);
+    font-family: var(--font-sans, "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif);
+    color: var(--foreground, #e5e7eb);
+    line-height: 1.45;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .filters {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border, rgba(128,128,128,0.3));
+    background: var(--card, rgba(128,128,128,0.08));
+    color: var(--foreground, inherit);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: var(--radius, 6px);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .btn:hover {
+    border-color: var(--primary, #d97706);
+  }
+  .btn.active {
+    background: var(--primary, #d97706);
+    color: var(--primary-foreground, #ffffff);
+    border-color: var(--primary, #d97706);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--muted-foreground, #9ca3af);
+    margin-bottom: 10px;
+    align-items: center;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .canvas-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border, rgba(128,128,128,0.25));
+    border-radius: var(--radius, 8px);
+    background: var(--card, rgba(128,128,128,0.04));
+    padding: 12px;
+  }
+
+  svg#mindmap {
+    display: block;
+    user-select: none;
+  }
+
+  .node-label {
+    font-family: var(--font-sans, "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif);
+    font-size: 12.5px;
+    font-weight: 500;
+    fill: var(--foreground, #e5e7eb);
+  }
+  .node-label.root-text {
+    font-size: 16px;
+    font-weight: 700;
+    fill: var(--primary-foreground, #ffffff);
+  }
+  .node-label.branch-text {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .node-sub {
+    font-family: var(--font-sans, "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif);
+    font-size: 10.5px;
+    fill: var(--muted-foreground, #9ca3af);
+  }
+
+  .toggle { cursor: pointer; outline: none; }
+  .toggle:hover .node-box, .toggle:focus-visible .node-box { stroke-width: 2.4; }
+  .toggle-mark { font-size: 15px; font-weight: 700; fill: var(--foreground, #e5e7eb); }
+
+  .str-l { fill: #60a5fa; color: #60a5fa; }
+  .str-m { fill: #facc15; color: #facc15; }
+  .str-h { fill: #f87171; color: #f87171; }
+
+  .edge {
+    fill: none;
+    stroke: var(--border, rgba(148,163,184,0.55));
+    stroke-width: 1.6;
+  }
+
+  .node-group {
+    cursor: default;
+  }
+  .node-box {
+    rx: 6;
+    ry: 6;
+    stroke-width: 1.4;
+  }
+
+  .footnote a { color: inherit; }
+  .footnote {
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--muted-foreground, #9ca3af);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="filters" id="filters">
+    <div class="filter-group">
+      <button class="btn active" data-branch="all">すべて</button>
+      <button class="btn" data-branch="oki">置き技</button>
+      <button class="btn" data-branch="sashi">差し込み技</button>
+    </div>
+    <div class="filter-group">
+      <button class="btn" data-branch="2mp">2中P</button>
+      <button class="btn" data-branch="5mp">5中P</button>
+      <button class="btn" data-branch="5h">5強P / 5強K</button>
+      <button class="btn" data-branch="light">2弱P / 5弱K</button>
+      <button class="btn" data-branch="gladius">グラディウス</button>
+    </div>
+    <div class="filter-group">
+      <button class="btn" data-branch="dr">生DR</button>
+      <button class="btn" data-branch="6mp">6中P</button>
+      <button class="btn" data-branch="mk">2中K / 5中K</button>
+      <button class="btn" data-branch="6hk">6強K</button>
+      <button class="btn" data-branch="quad">クアドリガ</button>
+      <button class="btn" data-branch="phal">ファランクス</button>
+      <button class="btn" data-branch="jump">飛び込み</button>
+    </div>
+  </div>
+  <div class="filter-group">
+    <button class="btn" id="openAll">すべて開く</button>
+    <button class="btn" id="closeAll">すべて閉じる</button>
+    <button class="btn" id="zoomFit">幅に合わせる</button>
+    <button class="btn active" id="zoom100">等倍（横スクロール）</button>
+  </div>
+</div>
+
+<div class="legend">
+  <span class="legend-item"><span class="dot" style="background: var(--chart-1, #e07a5f);"></span>始動</span>
+  <span class="legend-item"><span class="dot" style="background: var(--success, #22c55e);"></span>Hit / コンボ・起き攻め</span>
+  <span class="legend-item"><span class="dot" style="background: var(--warning, #f59e0b);"></span>ガード時 / 連ガ・暴れ潰し</span>
+  <span class="legend-item"><span class="dot" style="background: var(--info, #38bdf8);"></span>シミー候補 / 詐欺飛び</span>
+  <span class="legend-item"><span class="dot" style="background: var(--chart-4, #a855f7);"></span>コマ投げ（エンフォルド）・択</span>
+  <span class="legend-item"><span class="dot" style="background: var(--muted-foreground, #9ca3af);"></span>立ち回りへ戻る</span>
+  <span class="legend-item"><b class="str-l">弱</b><b class="str-m">中</b><b class="str-h">強</b></span>
+  <span style="margin-left:auto; opacity:0.85;">※ 横スクロール／上のボタンで技別表示・全体縮小が可能</span>
+</div>
+
+<div class="canvas-wrap" id="canvasWrap">
+  <svg id="mindmap" xmlns="http://www.w3.org/2000/svg"></svg>
+</div>
+
+<div class="footnote">
+  <span>※ CR = キャンセルドライブラッシュ / DR = 生ドライブラッシュ / TC = ターゲットコンボ / 前ステ = 全体22F</span>
+  <span>※ 暴れ潰し = わざと隙間を空け、ボタンを押した相手に打ち勝つ連携。4Fの小技に対し、隙間1〜3Fは勝ち / 4Fは相打ち / 5F以上は負け（隙間 = 発生 − 有利F）</span>
+  <span>※ 数値は最速入力・持続初段が基準。コンボや起き攻めは距離・画面位置・受け身で変わります。カウンターは+2F、パニカンは+4Fで計算しています。</span>
+  <span>※ 参考：<a href="https://wiki.supercombo.gg/w/Street_Fighter_6/Marisa">SuperCombo Wiki</a> / <a href="https://dood.gg/en/street-fighter-6/marisa/">dood</a>。実機では未検証です。</span>
+  <span>※ 非公式のファンサイトです。Street Fighter 6 © CAPCOM</span>
+</div>
+
+<script>
+const TREE_DATA = {
+  id: "root",
+  label: "マリーザ",
+  sub: "立ち回りマップ",
+  tone: "root",
+  children: [
+    {
+      id: "oki",
+      label: "置き技",
+      sub: "相手の動きを待ち構える",
+      tone: "branch",
+      group: true,
+      children: [
+        {
+          id: "2mp",
+          label: "2中P（主力置き）",
+          sub: "発生8F / H+3 / G-2 / 必殺技・CR可",
+          tone: "branch",
+          children: [
+            {
+              label: "(Hit時) CR > 5中K > 4強P > 強ディマ派生",
+              sub: "バウンド追撃可能（+56F）",
+              tone: "hit",
+              children: [
+                {
+                  label: "強グラディウス〆（+36F・火力）",
+                  tone: "oki",
+                  children: [
+                    {
+                      label: "前ステ(22F) = +14F（距離・受け身次第でシミー可）",
+                      tone: "info",
+                      children: [
+                        { label: "打撃択：6強K / 5中P（Hit時TC）", tone: "hit" },
+                        {
+                          label: "投げ択：端前投げ（+23F）",
+                          tone: "mix",
+                          children: [
+                            { label: "前ステ+1F > 2弱P暴れ潰し（再投げは4F暴れ負け）", tone: "guard" },
+                            { label: "生DR > 投げ重ね / 打撃 / 停止して様子見", tone: "info" }
+                          ]
+                        },
+                        {
+                          label: "コマ投げ択：端 2中P空振り > 最速エンフォルド（+18F）",
+                          tone: "mix",
+                          children: [
+                            { label: "生DR 5中P（距離注意） / DRスクトゥム / 様子見", tone: "mix" }
+                          ]
+                        },
+                        { label: "シミー成功 > 5強Pパニカン（猶予あれば溜め5強P）", tone: "info" }
+                      ]
+                    },
+                    {
+                      label: "端：5弱P空振り > 溜め4強P（4F暴れ勝ち・G+4F）",
+                      tone: "hit"
+                    },
+                    {
+                      label: "生DR > 溜め6強K（G+7F） / 生DR 5中K（G+2F・持続+4F）",
+                      tone: "mix"
+                    }
+                  ]
+                },
+                {
+                  label: "生DR > 4強P > 強ファランクス〆（+42F・運び＆詐欺飛び）",
+                  tone: "info",
+                  children: [
+                    {
+                      label: "最速前J > 低めJ強P / J強K（5F以上無敵を詐欺飛び）",
+                      sub: "※着地ガード後、ガードさせていれば打撃・投げ・エンフォルドの択",
+                      tone: "info"
+                    }
+                  ]
+                },
+                {
+                  label: "端：溜め5強P > 5強P派生（+42F・詐欺飛び）", next: "sj",
+                  tone: "info"
+                },
+                {
+                  label: "弱クアドリガ〆（運び重視）", next: "q38",
+                  tone: "neutral"
+                }
+              ]
+            },
+            {
+              label: "(ガード時) 2中P > CR（最速+7F相当）",
+              tone: "guard",
+              children: [
+                {
+                  label: "CR > 2弱P（連ガ・G+3F）", next: "g3",
+                  tone: "guard",
+                  
+                },
+                {
+                  label: "CR > 5弱P（連ガ・G+2F）", next: "g2",
+                  tone: "guard"
+                },
+                {
+                  label: "CR > 4強P（1F空き・通常技暴れ潰し）", next: "g3",
+                  sub: "※無敵技に負ける（CRは24F目までガード不可。4強Pを止めても発生8F以下の無敵技は防げない）。後続：弱グラディウス（連ガ）/ 溜め（読み合い）",
+                  tone: "guard"
+                },
+                {
+                  label: "CR > 投げ or エンフォルド（固まり崩し・割り込み注意）",
+                  tone: "mix"
+                }
+              ]
+            },
+            {
+              label: "(ノーゲージ)",
+              tone: "neutral",
+              children: [
+                { label: "2中Pキャンセル > 中グラディウス（先端向け・+36F）", next: "glad", tone: "hit" },
+                { label: "2中Pキャンセル > 弱グラディウス / 弱ディマ（近め限定）", tone: "hit" },
+                { label: "2中P単発止め（H+3F / G-2F）> 立ち回りに戻る / ガード（無敵技読み）", tone: "neutral" }
+              ]
+            }
+          ]
+        },
+        {
+          id: "5mp",
+          label: "5中P（近〜中距離置き）",
+          sub: "発生7F / H+2 / G-1 / 初段CR不可・TC2段目のみキャンセル可",
+          tone: "branch",
+          children: [
+            {
+              label: "(Hit時) 5中P > 5中P（TCヒット確認）",
+              tone: "hit",
+              children: [
+                {
+                  label: "中ディマ派生（+36F・起き攻め重視）", next: "d36",
+                  tone: "oki",
+                  
+                },
+                {
+                  label: "中グラディウス（+36F・火力重視）", next: "glad",
+                  sub: "※強グラディウス(22F)は通常Hitで繋がらない",
+                  tone: "hit"
+                },
+                {
+                  label: "ODディマ派生（+58Fバウンド）> 溜め5強P > 5強P派生 / SA3",
+                  tone: "hit"
+                }
+              ]
+            },
+            {
+              label: "(ガード時)",
+              tone: "guard",
+              children: [
+                { label: "5中P止め（-1F）> 様子見 / バクステ / 暴れ読みスクトゥム", tone: "neutral" },
+                { label: "5中P > 5中P(TC) > CR > 2弱P（連ガ・G+3F）", next: "g3", sub: "※5弱P以降は隙間あり", tone: "guard" },
+                { label: "5中P > 5中P(TC) > 弱グラディウス（G-5F・距離と反撃技注意）", tone: "guard" }
+              ]
+            }
+          ]
+        },
+        {
+          id: "5h",
+          label: "5強P / 5強K（大リターン置き）",
+          sub: "5強P:12F(G-3・CR不可) / 5強K:15F(G-3・パニカン浮き)",
+          tone: "branch",
+          children: [
+            {
+              label: "5強P（差し返し・溜めG+5F）",
+              tone: "hit",
+              children: [
+                { label: "通常5強P Hit > 5強P派生（ヘビィーワンツー）", tone: "hit" },
+                { label: "溜め5強P 通常Hit > 5中P TC > 中ディマ派生（+36F）", next: "d36", tone: "hit" },
+                { label: "溜め5強P パニカン > 4強P > 強ディマ派生 > 生DR 4強P > 強ファランクス（+42F）", next: "sj", tone: "info" },
+                { label: "ガード時：通常(-3F)は立ち回りへ / 溜め(+5F)は攻め継続", tone: "guard" }
+              ]
+            },
+            {
+              label: "5強K（牽制・パニカン浮き）",
+              tone: "hit",
+              children: [
+                { label: "パニカンHit > 生DR > 6強K > 6強K派生 > 中ディマ派生 > 2強K", tone: "hit" },
+                { label: "パニカンHit（ゲージ使用）> 生DR 6強K派生 > 生DR 5弱K > 強ディマ派生 > 追撃", tone: "hit" },
+                { label: "通常Hit(+1F) / ガード(-3F) > 立ち回りに戻る", tone: "neutral" }
+              ]
+            }
+          ]
+        },
+        {
+          id: "light",
+          label: "2弱P / 5弱K（小技置き・ラッシュ止め）",
+          sub: "2弱P:4F(必殺技可) / 5弱K:差し返し・ラッシュ止め",
+          tone: "branch",
+          children: [
+            {
+              label: "(Hit時) 2弱P > 2弱P / 5弱K > 弱ディマ派生（+31F）", next: "d31",
+              tone: "hit",
+              children: [
+                { label: "生DR > 溜め5強P（ガードでもDゲージ削り＆有利）", tone: "hit" },
+                { label: "5弱P空振り > 6強K / 最速エンフォルド", tone: "mix" },
+                { label: "端：2中P空振り > 2弱K / 投げ", tone: "mix" }
+              ]
+            },
+            {
+              label: "(ガード時) 刻み > 投げ / 距離が離れたら立ち回りへ",
+              tone: "neutral"
+            }
+          ]
+        },
+        {
+          id: "gladius",
+          label: "弱・中・強・溜め・ODグラディウス",
+          sub: "上半身アーマー置き（※受け止めだけではヒット確定しない）",
+          tone: "branch",
+          children: [
+            {
+              label: "(Hit時)",
+              tone: "hit",
+              children: [
+                { label: "非溜め版（+36F）> 前ステ+14F / 生DR溜め6強K", tone: "info" },
+                { label: "最大溜め版（+40F・アーマーブレイク）> 前ステ+18F / 起き攻め", tone: "info" },
+                { label: "OD非溜め版（+36F・上半身アーマー2回）> SA2 / SA3", tone: "hit" }
+              ]
+            },
+            {
+              label: "(ガード時)",
+              tone: "guard",
+              children: [
+                { label: "非溜め版（G-5F）> 距離と相手の反撃技に注意して立ち回りへ", tone: "neutral" },
+                { label: "OD非溜め版（G-2F）> 確反なし・立ち回りに戻る", tone: "neutral" },
+                { label: "最大溜め版（G+4F・アーマーブレイク）> 5中P / 投げ / エンフォルド", tone: "mix" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: "sashi",
+      label: "差し込み技",
+      sub: "自分から踏み込む",
+      tone: "branch",
+      group: true,
+      children: [
+        { id: "dr", label: "生DR（主力）", sub: "ゲージ1本 / 技のH・Gは+4F込み / ガードは24F目から", tone: "branch", children: [
+          { label: "DR 2弱P（発生4F・H+8 / G+3）", sub: "相手の置き技・小技に止められにくい", tone: "neutral", children: [
+            { label: "(Hit時) 5中P > 5中P(TC) > 中ディマ派生（+36F）", next: "d36", tone: "hit" },
+            { label: "(ガード時 G+3F)", next: "g3", tone: "guard" }
+          ]},
+          { label: "DR 2中K（発生9F・下段・H+9 / G+2）", sub: "しゃがまない相手・後ろ歩きに", tone: "neutral", children: [
+            { label: "(近距離Hit) 4強P > 強ディマ派生", next: "hd", tone: "hit" },
+            { label: "(中距離Hit) 5中P > 5中P(TC) > 中ディマ派生（+36F）", next: "d36", tone: "hit" },
+            { label: "(遠めHit) 6中P > 強K派生（立ち）/ 強P派生（しゃがみ）", next: "dr", tone: "hit" },
+            { label: "(ガード時 G+2F)", next: "g2", tone: "guard" }
+          ]},
+          { label: "DR 5中K（発生11F・H+8 / G+2）", sub: "持続4F。技後のキャンセルは不可", tone: "neutral", children: [
+            { label: "(近距離Hit) 4強P > 強ディマ派生", next: "hd", tone: "hit" },
+            { label: "(遠めHit) 2中P > 弱クアドリガ（+35F）", next: "q35", tone: "hit" },
+            { label: "(ガード時 G+2F)", next: "g2", tone: "guard" }
+          ]},
+          { label: "DR 2中P（発生8F・H+7 / G+2）", tone: "neutral", children: [
+            { label: "(Hit時) 5中P > 5中P(TC) > 中ディマ派生（+36F）", next: "d36", tone: "hit" },
+            { label: "(ガード時 G+2F)", next: "g2", sub: "※後ろ歩きで投げが届かないキャラがいる", tone: "guard" }
+          ]},
+          { label: "DR 5強P（発生12F・H+7 / G+1）", sub: "遅いので、止めに来ない相手に", tone: "neutral", children: [
+            { label: "(Hit時) 5中P > 5中P(TC) > 中ディマ派生（+36F）", next: "d36", tone: "hit" },
+            { label: "(ガード時 G+1F)", next: "g1", tone: "guard" }
+          ]},
+          { label: "DR 6中P（発生9F・H+6 / G+1）", sub: "リーチ重視", tone: "neutral", children: [
+            { label: "(Hit時) 2弱P > 弱ディマ派生（+31F）", next: "d31", tone: "hit" },
+            { label: "(カウンター・パニカン) 4強P > 強ディマ派生", next: "hd", tone: "hit" },
+            { label: "(ガード時 G+1F)", next: "g1", tone: "guard" }
+          ]},
+          { label: "DR > 投げ（固まる相手に）", next: "thr", tone: "mix" },
+          { label: "DR > 2弱P空振り / 止めてガード（無敵技読み）", tone: "info" }
+        ]},
+        { id: "6mp", label: "6中P（踏み込み・中距離）", sub: "発生9F / H+2 / G-3 / 必殺技・CR不可（TCのみ）", tone: "branch", children: [
+          { label: "(通常Hit・立ち) 強K派生（+39F・SAキャンセル可）", next: "k39", sub: "※しゃがみに空振り。ガードされると-10F", tone: "hit" },
+          { label: "(通常Hit・しゃがみ) 強P派生（下段・+31F）", next: "dr", sub: "※ガードされると-12F", tone: "hit" },
+          { label: "(カウンター) 2弱P > 弱ディマ派生（+31F）", next: "d31", tone: "hit" },
+          { label: "(パニカン) 強K派生（強制立ちで確定・+49F）/ 2弱P > 弱ディマ派生", next: "dr", tone: "hit" },
+          { label: "(ガード時) 派生せず止める（-3F）> 立ち回りに戻る", tone: "guard" }
+        ]},
+        { id: "mk", label: "2中K / 5中K（低リスク）", sub: "どちらもキャンセル不可・G-2F", tone: "branch", children: [
+          { label: "2中K（発生9F・下段・H+5）", sub: "後ろ歩きを止める", tone: "neutral", children: [
+            { label: "(密着Hit) 2弱P > 弱ディマ派生（+31F）", next: "d31", tone: "hit" },
+            { label: "(密着パニカン) 4強P > 強ディマ派生", next: "hd", tone: "hit" }
+          ]},
+          { label: "5中K（発生11F・H+4）", tone: "neutral", children: [
+            { label: "(近めHit) 2弱P > 弱ディマ派生（+31F）", next: "d31", tone: "hit" },
+            { label: "(近めパニカン) 4強P > 強ディマ派生", next: "hd", tone: "hit" }
+          ]},
+          { label: "先端Hit・ガード時は単発で止める > 立ち回りに戻る", tone: "neutral" }
+        ]},
+        { id: "6hk", label: "6強K（踏み込み・高リターン）", sub: "発生14F / H+4 / G-2 / 必殺技・CR可", tone: "branch", children: [
+          { label: "(Hit時)", tone: "hit", children: [
+            { label: "ノーゲージ：中クアドリガ（+37F）", next: "q37", tone: "hit" },
+            { label: "ノーゲージ：6強K派生（+52F）> SA2", sub: "※派生はガードされると-12F", tone: "hit" },
+            { label: "CR > 4強P > 強ディマ派生", next: "hd", tone: "hit" },
+            { label: "端：ODクアドリガ > 4強P > 中ファランクス（詐欺飛び）", next: "sj", tone: "info" }
+          ]},
+          { label: "(パニカン) 4強P > 強ディマ派生", next: "hd", tone: "hit" },
+          { label: "(ガード時)", tone: "guard", children: [
+            { label: "単発止め（-2F）> 立ち回りに戻る", tone: "neutral" },
+            { label: "弱グラディウス（連ガ・G-5F・Dゲージ削り）", tone: "guard" },
+            { label: "CR > 4強P（連ガ・G+3F）", next: "g3", tone: "guard" },
+            { label: "CR > 5強P（連ガ・G+1F）", next: "g1", tone: "guard" }
+          ]}
+        ]},
+        { id: "quad", label: "クアドリガ（遠めから接近）", sub: "強いほど遅く、遠くまで届く / インパクト・パリィに注意", tone: "branch", children: [
+          { label: "弱（発生20F・G-6）：先端限定", tone: "neutral", children: [
+            { label: "(Hit時 +35F)", next: "q35", tone: "oki" } ]},
+          { label: "中（発生24F・G-3）：接近の基本", tone: "neutral", children: [
+            { label: "(Hit時 +37F)", next: "q37", tone: "oki" },
+            { label: "(ガード時) 投げ間合いの外 > 立ち回りに戻る", tone: "neutral" } ]},
+          { label: "強（発生29F・G+1）：ガードさせて攻め継続", tone: "neutral", children: [
+            { label: "(Hit時 +37F)", next: "q37", tone: "oki" },
+            { label: "(ガード時 G+1F)", next: "g1", tone: "guard" } ]},
+          { label: "OD（発生24F・G-6）：インパクトに勝つ", tone: "neutral", children: [
+            { label: "(Hit時) 壁やられ > 4強P > 中ファランクス（端・詐欺飛び）", next: "sj", tone: "info" } ]},
+          { label: "弱・中・強Hit > SA3（ヒット確認20F）", tone: "hit" }
+        ]},
+        { id: "phal", label: "ファランクス（下段・弾を越える）", sub: "弱25F / 中28F / 強32F / G+3 / 対空無敵技・パリィに負ける", tone: "branch", children: [
+          { label: "(Hit時 +42F)", tone: "hit", children: [
+            { label: "端付近：詐欺飛び", next: "sj", tone: "info" },
+            { label: "中央：生DRで接近", next: "dr", tone: "oki" } ]},
+          { label: "(ガード時 G+3F)", tone: "guard", children: [
+            { label: "2弱P（隙間1F・暴れ潰し）", tone: "guard" },
+            { label: "5弱P > 5弱P(TC)（隙間3F・暴れ潰し）", tone: "guard" },
+            { label: "5中P > 5中P(TC)（4Fと相打ち）", tone: "guard" },
+            { label: "投げ / 様子見", tone: "mix" } ]},
+          { label: "OD（発生28F・G+4・アーマーブレイク）", tone: "neutral", children: [
+            { label: "(端Hit) 壁やられ > 追撃", tone: "hit" },
+            { label: "(ガード時) 2弱P（連ガ）/ 投げ / エンフォルド", tone: "mix" } ]}
+        ]},
+        { id: "jump", label: "飛び込み", sub: "有利Fは当てる高さで変わる（低いほど有利）", tone: "branch", children: [
+          { label: "J強P / J強K（低めHit +15F / 低めガード +11F）", tone: "neutral", children: [
+            { label: "(Hit時) 4強P > 強ディマ派生", next: "hd", tone: "hit" },
+            { label: "(ガード時) 5中P > 5中P(TC) / 投げ / エンフォルド", tone: "mix" } ]},
+          { label: "J弱K（めくり・Hit +4〜11F / ガード +1〜8F）", tone: "neutral", children: [
+            { label: "(低めHit) 4強P > 強ディマ派生", next: "hd", tone: "hit" },
+            { label: "(高めHit) 2弱P > 弱ディマ派生（+31F）", next: "d31", tone: "hit" } ]},
+          { label: "溜めJ強P / 溜めJ強K（Hit 強制ダウン / ガード +12F以上）", tone: "neutral" }
+        ]}
+      ]
+    }
+  ]
+};
+
+const n = (label, tone, children, sub) => ({ label, tone, sub, children });
+
+// next に指定した状況の続き。無限に続かないよう、起き攻めから先のコンボは技名だけで止める
+const CONT = {
+  // ラッシュ技などをガードさせた後（密着時）
+  g3: () => [
+    n("2弱P（隙間1F・4F暴れに勝つ）", "hit", [n("カウンター > 弱ディマ派生（+31F）", "hit")]),
+    n("5中P > 5中P(TC)（隙間4F・4F暴れと相打ち）", "guard"),
+    n("投げ（4F暴れに勝つ）", "mix", CONT.thr()),
+    ...CONT.wait()
+  ],
+  g2: () => [
+    n("2弱P（隙間2F・4F暴れに勝つ）", "hit", [n("カウンター > 弱ディマ派生（+31F）", "hit")]),
+    n("投げ（4F暴れに勝つ）", "mix", CONT.thr()),
+    ...CONT.wait()
+  ],
+  g1: () => [
+    n("2弱P（隙間3F・4F暴れに勝つ）", "hit", [n("カウンター > 弱ディマ派生（+31F）", "hit")]),
+    n("投げ（4F暴れに負ける）", "mix", CONT.thr()),
+    ...CONT.wait()
+  ],
+  wait: () => [
+    n("エンフォルド（固まる相手に・4F暴れに負ける）", "mix", CONT.enf()),
+    n("後ろに下がる（シミー）", "info", [n("投げ空振りに 5強P(パニカン) > 5中P > 5中P(TC) > 中ディマ派生", "hit")]),
+    n("ガードで待つ（無敵技読み）", "info", [n("溜め5強P(パニカン) > 4強P > 強ディマ派生", "hit")])
+  ],
+  // 投げの後
+  thr: () => [
+    n("端（+23F）", "oki", [
+      n("生DR 5強P重ね（H+8 / G+2）", "hit"),
+      n("生DR > 投げ重ね（猶予2F）", "mix"),
+      n("生DR > 2弱P空振り（無敵技・投げ抜け読み）", "info"),
+      n("前ステ+1F > 2弱P（4F暴れに勝つ）", "guard")
+    ]),
+    n("中央 > 立ち回りに戻る", "neutral")
+  ],
+  // エンフォルドの後
+  enf: () => [
+    n("端（+18F）：生DR 5中K（4Fと相打ち）", "hit"),
+    n("中央（+18F）：生DR 6中P（H+6 / G+1）", "hit")
+  ],
+  // 生DRでの起き攻め
+  drOki: () => [
+    n("打撃：生DR 5中K重ね", "hit", [
+      n("(Hit H+8F〜) 4強P > 強ディマ派生", "hit"),
+      n("(ガード G+2F〜) 投げ / 2弱P / シミー", "guard")
+    ]),
+    n("下段：生DR 2中K重ね", "hit", [
+      n("(Hit H+9F〜) 5中P > 5中P(TC) > 中ディマ派生", "hit"),
+      n("(ガード G+2F〜) 投げ / 2弱P / シミー", "guard")
+    ]),
+    n("中段：生DR 3強P", "hit", [
+      n("(Hit H+4F〜) 2弱P > 弱ディマ派生", "hit"),
+      n("(ガード G+1F〜) 2弱P", "guard")
+    ]),
+    n("投げ：生DR > 投げ重ね", "mix", [n("端は+23F / 投げ抜けを読んだらシミー", "info")]),
+    n("様子見：生DR > 止めてガード", "info", [n("無敵技に 溜め5強P(パニカン) > 4強P > 強ディマ派生", "hit")])
+  ],
+  dash: (adv, strike) => n(`前ステ+${adv}F`, "oki", [
+    ...(strike ? [n(strike, "hit")] : []),
+    n("投げ重ね", "mix"),
+    n("シミー > 5強P(パニカン)", "info")
+  ]),
+  corner36: () => n("端", "oki", [
+    CONT.dash(14, "6強K重ね（H+5 / G-1）"),
+    n("5中P空振り（+9F）> 5中P重ね（H+5 / G+2）", "hit"),
+    n("2中P空振り（+10F）> エンフォルド", "mix")
+  ]),
+  mid36: () => n("生DR", "oki", [
+    ...CONT.drOki(),
+    n("ガード削り：生DR 溜め6強K重ね（H+14 / G+7）", "hit")
+  ]),
+  d36: () => [CONT.mid36(), CONT.corner36()],
+  glad: () => [n("中央：生DR 5強P重ね（H+7 / G+1）", "hit", undefined, "相手が遠く、投げは届きにくい"), CONT.corner36()],
+  d31: () => [
+    n("生DR", "oki", CONT.drOki()),
+    n("端", "oki", [
+      n("前ステ+9F > 5中P重ね（H+5 / G+2）", "hit"),
+      n("5弱P空振り（+12F）> 5中K重ね（H+6 / G±0）", "hit"),
+      n("5弱P空振り（+12F）> エンフォルド", "mix")
+    ])
+  ],
+  dr: () => [n("生DR", "oki", CONT.drOki())],
+  k39: () => [n("生DR", "oki", CONT.drOki()), CONT.dash(17)],
+  q35: () => [n("生DR", "oki", CONT.drOki()), n("端", "oki", [CONT.dash(13, "5中K重ね（H+7 / G+1）")])],
+  q37: () => [n("生DR", "oki", CONT.drOki()), CONT.dash(15, "6強K重ね（H+6 / G±0）")],
+  q38: () => [CONT.dash(16, "6強K重ね（H+7 / G+1）"), n("生DR", "oki", CONT.drOki())],
+  // +42F：詐欺飛び
+  sj: () => [n("最速前J > 低めJ強P / J強K", "info", [
+    n("(Hit時) 4強P > 強ディマ派生", "hit"),
+    n("(ガード時 +11F) 5中P > 5中P(TC) / 投げ / エンフォルド", "mix"),
+    n("(無敵技) 着地してガード > 溜め5強P(パニカン)", "info")
+  ])],
+  // 強ディマ派生（+56Fバウンド）からの締め
+  hd: () => [
+    n("ノーゲージ：弱クアドリガ（運び）", "hit", CONT.q38()),
+    n("ノーゲージ：強グラディウス（火力・+36F）", "hit", CONT.glad()),
+    n("端付近：生DR 4強P > 強ファランクス（+42F）", "hit", CONT.sj()),
+    n("端・ノーゲージ：溜め4強P > 弱ファランクス（+42F）", "hit", CONT.sj()),
+    n("倒し切り：弱クアドリガ > SA3", "hit")
+  ]
+};
+
+const collapsed = new Set();
+const collapsible = new Set();
+
+(function connect(node, id) {
+  node._id = id;
+  if (node.next) {
+    node.children = [...(node.children || []), ...CONT[node.next]()];
+    collapsed.add(id);
+  }
+  if (node.children && node.children.length && node.tone !== "root" && !node.group) collapsible.add(id);
+  if (node.tone === "branch" && !node.group) collapsed.add(id);
+  (node.children || []).forEach((c, i) => connect(c, `${id}-${i}`));
+})(TREE_DATA, "0");
+
+const TONE_STYLES = {
+  root:    { fill: "var(--primary, #d97706)", stroke: "var(--primary, #d97706)" },
+  branch:  { fill: "var(--secondary, rgba(224,122,95,0.16))", stroke: "var(--chart-1, #e07a5f)" },
+  hit:     { fill: "var(--background, transparent)", stroke: "var(--success, #22c55e)" },
+  oki:     { fill: "var(--background, transparent)", stroke: "var(--success, #22c55e)" },
+  guard:   { fill: "var(--warning-surface, rgba(245,158,11,0.12))", stroke: "var(--warning, #f59e0b)" },
+  info:    { fill: "var(--background, transparent)", stroke: "var(--info, #38bdf8)" },
+  mix:     { fill: "var(--accent-surface, rgba(168,85,247,0.12))", stroke: "var(--chart-4, #a855f7)" },
+  neutral: { fill: "var(--background, transparent)", stroke: "var(--border, rgba(148,163,184,0.5))" }
+};
+
+let currentBranch = "all";
+let fitMode = false;
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+const widthCache = new Map();
+
+function measureSvgTextWidth(svg, text, cls) {
+  const key = cls + "|" + text;
+  if (widthCache.has(key)) return widthCache.get(key);
+  const t = document.createElementNS(SVG_NS, "text");
+  t.setAttribute("class", cls);
+  t.setAttribute("x", "-9999");
+  t.setAttribute("y", "-9999");
+  t.textContent = text;
+  svg.appendChild(t);
+  const w = Math.ceil(t.getComputedTextLength());
+  svg.removeChild(t);
+  widthCache.set(key, w);
+  return w;
+}
+
+function getFilteredTree() {
+  if (currentBranch === "all") return TREE_DATA;
+  const group = TREE_DATA.children.find(g => g.id === currentBranch || g.children.some(c => c.id === currentBranch));
+  const move = group.children.find(c => c.id === currentBranch);
+  return { ...TREE_DATA, children: [move ? { ...group, children: [move] } : group] };
+}
+
+function layoutTree(svg, root) {
+  const H_GAP = 28;
+  const V_GAP = 8;
+  const PAD_X = 14;
+
+  function calcSize(node) {
+    const isRoot = node.tone === "root";
+    const isBranch = node.tone === "branch";
+    const labelCls = isRoot ? "node-label root-text" : (isBranch ? "node-label branch-text" : "node-label");
+    const mainW = measureSvgTextWidth(svg, node.label, labelCls);
+    const subW = node.sub ? measureSvgTextWidth(svg, node.sub, "node-sub") : 0;
+    node._w = Math.max(mainW, subW) + PAD_X * 2;
+    node._h = node.sub ? (isRoot ? 46 : 40) : 28;
+    if (collapsible.has(node._id)) node._w += 20;
+    if (collapsed.has(node._id)) {
+      node._closed = true;
+      node.children = undefined;
+    }
+    if (node.children && node.children.length) {
+      node.children.forEach(calcSize);
+      const totalChildH = node.children.reduce((acc, c) => acc + c._subH, 0) + V_GAP * (node.children.length - 1);
+      node._subH = Math.max(node._h, totalChildH);
+    } else {
+      node._subH = node._h;
+    }
+  }
+
+  function assignPos(node, x, topY) {
+    node._x = x;
+    node._y = topY + (node._subH - node._h) / 2;
+    if (node.children && node.children.length) {
+      const totalChildH = node.children.reduce((acc, c) => acc + c._subH, 0) + V_GAP * (node.children.length - 1);
+      let cy = topY + (node._subH - totalChildH) / 2;
+      const nextX = x + node._w + H_GAP;
+      node.children.forEach(child => {
+        assignPos(child, nextX, cy);
+        cy += child._subH + V_GAP;
+      });
+    }
+  }
+
+  calcSize(root);
+  assignPos(root, 12, 12);
+
+  let maxX = 0;
+  let maxY = 0;
+  function findBounds(node) {
+    maxX = Math.max(maxX, node._x + node._w);
+    maxY = Math.max(maxY, node._y + node._h);
+    if (node.children) node.children.forEach(findBounds);
+  }
+  findBounds(root);
+
+  return { width: maxX + 16, height: maxY + 16 };
+}
+
+function render() {
+  const svg = document.getElementById("mindmap");
+  const wrap = document.getElementById("canvasWrap");
+  const tree = JSON.parse(JSON.stringify(getFilteredTree()));
+  const { width, height } = layoutTree(svg, tree);
+
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  if (fitMode) {
+    const avail = Math.max(320, wrap.clientWidth - 26);
+    const scale = Math.min(1, avail / width);
+    svg.setAttribute("width", Math.round(width * scale));
+    svg.setAttribute("height", Math.round(height * scale));
+  } else {
+    svg.setAttribute("width", width);
+    svg.setAttribute("height", height);
+  }
+
+  const edges = [];
+  const nodes = [];
+
+  function walk(node) {
+    if (node.children) {
+      const x1 = node._x + node._w;
+      const y1 = node._y + node._h / 2;
+      node.children.forEach(child => {
+        const x2 = child._x;
+        const y2 = child._y + child._h / 2;
+        const mx = (x1 + x2) / 2;
+        const strokeColor = (TONE_STYLES[child.tone] || TONE_STYLES.neutral).stroke;
+        edges.push(`<path class="edge" style="stroke:${strokeColor};opacity:0.65;" d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" />`);
+        walk(child);
+      });
+    }
+
+    const st = TONE_STYLES[node.tone] || TONE_STYLES.neutral;
+    const canToggle = collapsible.has(node._id);
+    const isRoot = node.tone === "root";
+    const isBranch = node.tone === "branch";
+    const labelCls = isRoot ? "node-label root-text" : (isBranch ? "node-label branch-text" : "node-label");
+    const textY = node.sub ? (node._y + (isRoot ? 21 : 18)) : (node._y + node._h / 2 + 4.5);
+
+    nodes.push(`
+      <g class="node-group${canToggle ? " toggle" : ""}" data-id="${node._id}"${canToggle ? ` role="button" tabindex="0" aria-expanded="${!node._closed}"` : ""}>
+        <rect class="node-box" x="${node._x}" y="${node._y}" width="${node._w}" height="${node._h}"
+          style="fill:${st.fill};stroke:${st.stroke};" />
+        <text class="${labelCls}" x="${node._x + 14}" y="${textY}">${colorStrength(node.label)}</text>
+        ${node.sub ? `<text class="node-sub" x="${node._x + 14}" y="${node._y + node._h - 8}" style="${isRoot ? "fill:var(--primary-foreground,#fff);opacity:0.9;" : ""}">${colorStrength(node.sub)}</text>` : ""}
+        ${canToggle ? `<text class="toggle-mark" x="${node._x + node._w - 14}" y="${node._y + node._h / 2 + 5}" text-anchor="middle">${node._closed ? "+" : "−"}</text>` : ""}
+      </g>
+    `);
+  }
+
+  walk(tree);
+  svg.innerHTML = `<g>${edges.join("")}</g><g>${nodes.join("")}</g>`;
+}
+
+const STRENGTH_CLASS = { "弱": "str-l", "中": "str-m", "強": "str-h" };
+// 「中央」「中距離」「強制」などは技の強度ではないため、後ろに続く語で限定する
+const STRENGTH_RE = /(?:溜め)?(?:J|\d)?([弱中強])(?:[PK](?:派生)?|ディマ(?:派生)?|グラディウス|クアドリガ|ファランクス|(?=（発生|\d+F|Hit|・(?:中|強|溜め)))/g;
+
+function colorStrength(str) {
+  return escapeHtml(str).replace(STRENGTH_RE, (m, s) => `<tspan class="${STRENGTH_CLASS[s]}">${m}</tspan>`);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+document.getElementById("filters").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-branch]");
+  if (!btn) return;
+  currentBranch = btn.dataset.branch;
+  const move = TREE_DATA.children.flatMap(g => g.children).find(c => c.id === currentBranch);
+  if (move) collapsed.delete(move._id);
+  document.querySelectorAll("#filters .btn").forEach(b => b.classList.toggle("active", b === btn));
+  render();
+});
+
+function toggleNode(id) {
+  const svg = document.getElementById("mindmap");
+  const wrap = document.getElementById("canvasWrap");
+  const find = () => svg.querySelector(`[data-id="${id}"]`);
+  const before = find().getBoundingClientRect();
+  collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id);
+  render();
+  // 開閉で全体が上下にずれるため、押した項目を画面上の同じ位置に保つ
+  const after = find().getBoundingClientRect();
+  window.scrollBy(0, after.top - before.top);
+  wrap.scrollLeft += after.left - before.left;
+  find().focus({ preventScroll: true });
+}
+
+document.getElementById("mindmap").addEventListener("click", e => {
+  const g = e.target.closest(".toggle");
+  if (g) toggleNode(g.dataset.id);
+});
+
+document.getElementById("mindmap").addEventListener("keydown", e => {
+  const g = e.target.closest(".toggle");
+  if (!g || (e.key !== "Enter" && e.key !== " ")) return;
+  e.preventDefault();
+  toggleNode(g.dataset.id);
+});
+
+function setAllCollapsed(close) {
+  (function walk(node) {
+    if (collapsible.has(node._id) && node.id !== currentBranch) close ? collapsed.add(node._id) : collapsed.delete(node._id);
+    (node.children || []).forEach(walk);
+  })(getFilteredTree());
+  render();
+}
+
+document.getElementById("openAll").addEventListener("click", () => setAllCollapsed(false));
+document.getElementById("closeAll").addEventListener("click", () => setAllCollapsed(true));
+
+document.getElementById("zoomFit").addEventListener("click", () => {
+  fitMode = true;
+  document.getElementById("zoomFit").classList.add("active");
+  document.getElementById("zoom100").classList.remove("active");
+  render();
+});
+
+document.getElementById("zoom100").addEventListener("click", () => {
+  fitMode = false;
+  document.getElementById("zoom100").classList.add("active");
+  document.getElementById("zoomFit").classList.remove("active");
+  render();
+});
+
+window.addEventListener("resize", () => {
+  if (fitMode) render();
+});
+
+render();
+</script>
+</body>
+</html>
