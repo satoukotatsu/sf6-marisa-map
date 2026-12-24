@@ -50,6 +50,7 @@
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s, color 0.15s;
   }
+  a.btn { text-decoration: none; }
   .btn:hover {
     border-color: var(--primary, #d97706);
   }
@@ -192,6 +193,7 @@
     </div>
   </div>
   <div class="filter-group">
+    <a class="btn" href="quiz.html">テスト</a>
     <button class="btn" id="openAll">すべて開く</button>
     <button class="btn" id="closeAll">すべて閉じる</button>
     <button class="btn" id="zoomFit">幅に合わせる</button>
@@ -448,7 +450,7 @@ const TREE_DATA = {
           tone: "branch",
           children: [
             {
-              label: "(Hit時) 2弱P > 2弱P / 5弱K > 弱ディマ派生（+31F）", video: "c0", next: "d31",
+              label: "(Hit時) 2弱P > 2弱P > 弱ディマ派生（+31F）", video: "c0", next: "d31",
               tone: "hit",
               children: [
                 { label: "生DR > 溜め5強P（ガードでもDゲージ削り＆有利）", tone: "hit" },
@@ -688,7 +690,7 @@ const TREE_DATA = {
               { label: "強ディマ派生 > 溜め6強K派生 > 生DR 4強P > 強クアドリガ", video: "c749", tone: "hit" },
               { label: "SA1まで：溜め2強P > ラッシュ2中P > ラッシュ6強K派生 > 溜め2強P > 溜めSA1", video: "c763", tone: "hit" }
             ] },
-            { label: "6Fで反撃できる技をガード：5弱P > 弱ディマ派生", video: "m114", sub: "ジェイミー 流酔拳 / マリーザ 弱クアドリガ / ジュリ 中風破 / ディージェイ 中ソバット / ラシード 弱サイクロン", tone: "info" },
+            { label: "6Fで反撃できる技をガード：5弱K > 弱ディマ派生", video: "m114", sub: "ジェイミー 流酔拳 / マリーザ 弱クアドリガ / ジュリ 中風破 / ディージェイ 中ソバット / ラシード 弱サイクロン", tone: "info" },
             { label: "相手の2強Kをガード", video: "m169", tone: "info", children: [
               { label: "基本は 6中P（パニカン）> 5弱K > 弱ディマ派生（+31F）", video: "c371", next: "d31", tone: "hit" },
               { label: "5強P が届く相手（パニカン）> 5中P TC > 中ディマ派生（+36F）", video: "m181", sub: "マノン / リリー / リュウ / ブランカ / ガイル / ザンギエフ / エド / 豪鬼 / ベガ / エレナ / サガット / イングリッド", next: "d36", tone: "hit" },

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>マリーザテスト</title>
+<meta name="description" content="スト6のマリーザで、技が当たった後に何を入れるかを答える非公式テスト" />
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: #111827;
+    --panel: #1f2937;
+    --line: #4b5563;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --accent: #f59e0b;
+    --l: #60a5fa;
+    --m: #facc15;
+    --h: #f87171;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+    line-height: 1.5;
+  }
+  .page { max-width: 640px; margin: 0 auto; padding: 12px 16px 32px; }
+  [hidden] { display: none !important; }
+  a { color: inherit; }
+
+  header { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+  h1 { font-size: 16px; margin: 0; flex: 1; }
+  header a { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 44px; min-height: 44px; color: var(--muted); }
+
+  .situation { padding: 24px 0 16px; }
+  .situation h2 { font-size: clamp(32px, 9vw, 48px); line-height: 1.2; margin: 0; font-weight: 700; }
+  .situation h2:focus { outline: none; }
+  .state { font-size: 24px; font-weight: 700; margin: 4px 0 0; color: var(--accent); }
+  .cond { font-size: 14px; color: var(--muted); margin: 8px 0 0; min-height: 21px; }
+
+  .steps { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; list-style: none; margin: 0; padding: 0; }
+  .steps li { background: var(--panel); border-radius: 6px; padding: 8px 12px; font-size: 16px; font-weight: 600; }
+  .steps li.ng { outline: 2px dashed var(--text); }
+  .steps li.extra { opacity: 0.7; font-weight: 400; }
+  .entry { border-bottom: 2px solid var(--line); min-height: 56px; padding-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .entry .steps { flex: 1; }
+
+  button {
+    appearance: none; font: inherit; font-weight: 600; color: var(--text);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    min-height: 44px; min-width: 44px; padding: 0 8px; cursor: pointer; touch-action: manipulation;
+  }
+  button:hover:not(:disabled) { border-color: var(--text); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  button:disabled { opacity: 0.35; cursor: default; }
+  button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  button.main { background: var(--accent); border-color: var(--accent); color: #111827; width: 100%; min-height: 48px; margin-top: 16px; }
+
+  .pad { display: grid; grid-template-columns: 148px 1fr; gap: 16px; margin-top: 16px; }
+  .dirs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .dirs button { padding: 0; display: grid; place-items: center; }
+  .atk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .atk button { font-size: 18px; border-width: 2px; }
+  .atk .l { border-color: var(--l); }
+  .atk .m { border-color: var(--m); }
+  .atk .h { border-color: var(--h); }
+  .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .row button { font-size: 14px; padding: 0 4px; white-space: nowrap; }
+  .row.moves { margin-top: 16px; }
+
+  .l-t { color: var(--l); } .m-t { color: var(--m); } .h-t { color: var(--h); }
+
+  .verdict { font-size: 32px; font-weight: 700; margin: 24px 0 0; line-height: 1.3; }
+  .reason { margin: 4px 0 0; }
+  .frames { list-style: none; margin: 12px 0 0; padding: 0; font-size: 14px; }
+  .frames li { display: flex; flex-wrap: wrap; column-gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .frames strong { margin-left: auto; font-weight: 600; }
+  .frames .bad { text-decoration: underline; text-underline-offset: 4px; }
+  .frames:empty { display: none; }
+  .answer .frames { margin-top: 8px; }
+  .damage { margin: 8px 0 0; font-size: 14px; }
+  .answers { margin-top: 24px; }
+  .answers h3, .review h3 { font-size: 14px; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+  .answer { margin-bottom: 16px; }
+  .answer p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+  .answer p a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); }
+
+  .score { font-size: 64px; font-weight: 700; margin: 32px 0 0; line-height: 1.2; }
+  .score:focus { outline: none; }
+  .score small { font-size: 24px; color: var(--muted); }
+  .review { margin-top: 32px; }
+  .review .q { margin: 0 0 8px; font-weight: 600; }
+  .review section { border-top: 1px solid var(--line); padding: 16px 0 0; }
+  footer { margin-top: 48px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>マリーザテスト</h1>
+    <span id="progress"></span>
+    <a href="index.html">マップ</a>
+  </header>
+
+  <main id="play">
+    <div class="situation">
+      <h2 id="move" tabindex="-1"></h2>
+      <p class="state" id="state"></p>
+      <p class="cond" id="cond"></p>
+    </div>
+    <div class="entry">
+      <ol class="steps" id="input" aria-label="回答" aria-live="polite"></ol>
+      <button id="undo" aria-label="1つ消す">⌫</button>
+    </div>
+
+    <div id="controls">
+      <div class="row moves" id="specials" role="group" aria-label="必殺技"></div>
+      <div class="pad">
+        <div class="dirs" id="dirs" role="group" aria-label="方向"></div>
+        <div class="atk" id="atk" role="group" aria-label="ボタン"></div>
+      </div>
+      <div class="row">
+        <button id="charge" aria-pressed="false">溜め</button>
+        <button id="follow">派生</button>
+        <button id="od">OD</button>
+        <button id="rush">ラッシュ</button>
+      </div>
+      <button class="main" id="submit">回答する</button>
+    </div>
+
+    <div id="result" hidden>
+      <div role="status">
+        <p class="verdict" id="verdict"></p>
+        <p class="reason" id="reason"></p>
+      </div>
+      <ul class="frames" id="frames"></ul>
+      <p class="damage" id="damage"></p>
+      <button class="main" id="next">次へ</button>
+      <div class="answers"><h3>マップの答え</h3><div id="answers"></div></div>
+    </div>
+  </main>
+
+  <main id="end" hidden>
+    <p class="score" id="score" tabindex="-1"></p>
+    <button class="main" id="again">もう一度</button>
+    <div class="review" id="review"></div>
+  </main>
+
+  <footer>
+    答えは<a href="index.html">立ち回りマップ</a>の内容です。実機では未検証です。<br />
+    発生などの数値は<a href="https://www.streetfighter.com/6/ja-jp/character/marisa/frame">公式フレーム表</a>（2026年12月24日時点）。つながるかの判定は距離を含みません。ダメージは補正を計算した目安です。<br />
+    非公式のファンサイトです。Street Fighter 6 © CAPCOM
+  </footer>
+</div>
+
+<script src="combo.js"></script>
+<script>
+const VIDEOS = {
+  c: "cCZ1Mi5uUCk",
+  n: "8BvuYDaZx4Q",
+  k: "K8LpM8DOIPM",
+  m: "Lo8j2g4TAjg"
+};
+
+const a = (steps, note, video) => ({ steps: steps.split(" "), note, video });
+
+// answers: 正解。alt: つながるが、この状況でマップが勧める答えではないもの
+const QUIZ = [
+  { move: "5強P", state: "通常ヒット", answers: [a("派生", "ヘビィーワンツー")] },
+  { move: "5強P", state: "カウンター", answers: [a("2弱P 弱ディマ派生", "+31F", "c457")], alt: ["派生"] },
+  { move: "5強P", state: "パニッシュカウンター", cond: "ノーゲージ",
+    answers: [a("5中P 5中P 中ディマ派生", "+36F", "c464")], alt: ["2弱P 弱ディマ派生", "派生"] },
+  { move: "溜め5強P", state: "パニッシュカウンター", cond: "強ディマコンボ",
+    answers: [a("6強K 強ディマ派生", "強ディマコンボ・+56F", "c845"), a("4強P 強ディマ派生", "強ディマコンボ・+56F")], alt: ["5中P 5中P 中ディマ派生"] },
+  { move: "生DR 5強P", state: "カウンター", cond: "ノーゲージ", answers: [a("4強P 強ディマ派生", "強ディマコンボ・+56F", "c517")], alt: ["5中P 5中P 中ディマ派生", "2弱P 弱ディマ派生"] },
+  { move: "生DR 5中P", state: "カウンター", cond: "ノーゲージ", answers: [a("4強P 強ディマ派生", "強ディマコンボ・+56F")], alt: ["5中P 中ディマ派生", "5中P 中グラディウス"] },
+  { move: "2弱P", state: "通常ヒット",
+    answers: [a("2弱P 弱ディマ派生", "+31F", "c0")], alt: ["弱ディマ派生"] },
+  { move: "2弱P", state: "カウンター", answers: [a("5弱K 弱ディマ派生", "+31F", "c6")], alt: ["2弱P 弱ディマ派生", "弱ディマ派生"] },
+  { move: "2弱P", state: "パニッシュカウンター", cond: "ノーゲージ",
+    answers: [a("4強P 強ディマ派生", "強ディマコンボ・+56F", "c18"), a("2中P 弱クアドリガ", "+35F", "c12")],
+    alt: ["5弱K 弱ディマ派生", "2弱P 弱ディマ派生", "弱ディマ派生"] },
+  { move: "5弱P > 5弱P", state: "カウンター", answers: [a("弱クアドリガ", "+35F", "c83")] },
+  { move: "2中P", state: "通常ヒットラッシュ", cond: "強ディマコンボ",
+    answers: [a(`5中K 4強P 強ディマ派生`, "強ディマコンボ・+56F", "c211")] },
+  { move: "2中P", state: "カウンターラッシュ", cond: "強ディマコンボ",
+    answers: [a(`6強K 4強P 強ディマ派生`, "強ディマコンボ・+56F", "c223")], alt: [`5中K 4強P 強ディマ派生`] },
+  { move: "2中P", state: "差し返し・パニッシュカウンター", cond: "ラッシュもODも使わない",
+    answers: [a("中クアドリガ", "+37F", "n52")], alt: ["中グラディウス", "弱グラディウス", "弱ディマ", "弱ディマ派生"] },
+  { move: "2中P", state: "差し返し・パニッシュカウンター", cond: "画面端・ODを使う",
+    answers: [a("ODクアドリガ 4強P 強グラディウス", "+36F", "c274")] },
+  { move: "5中K", state: "近めでパニッシュカウンター", cond: "ノーゲージ",
+    answers: [a("4強P 強ディマ派生", "強ディマコンボ・+56F", "c346")], alt: ["2弱P 弱ディマ派生"] },
+  { move: "溜め4強P", state: "通常ヒット", cond: "ノーゲージ", answers: [a("4強P 強ディマ派生", "強ディマコンボ・+56F", "c378")] },
+  { move: "5強K", state: "パニッシュカウンター", cond: "画面端・ODを使う",
+    answers: [a("ODクアドリガ 4強P 強グラディウス", "+36F", "c715")] },
+  { move: "5強K", state: "パニッシュカウンターラッシュ", cond: "中央",
+    answers: [
+      a(`6強K派生 中ディマ派生 2強K`, "ラッシュ1回", "c528"),
+      a(`6強K派生 ${R} 5弱K 強ディマ派生`, "ラッシュ2回", "c540")
+    ] },
+  { move: "6中P", state: "通常ヒット", cond: "相手は立ち",
+    answers: [a("強K派生", "+39F", "c356")] },
+  { move: "6中P", state: "通常ヒット", cond: "相手はしゃがみ",
+    answers: [a("強P派生", "+31F")] },
+  { move: "6中P", state: "カウンター",
+    answers: [a("2弱P 弱ディマ派生", "+31F。強K派生はしゃがみに空振りする", "c363")], alt: ["強K派生", "強P派生"] },
+  { move: "6中P", state: "パニッシュカウンター",
+    answers: [a("5弱K 弱ディマ派生", "+31F", "c371"), a("強K派生", "+49F")], alt: ["2弱P 弱ディマ派生"] },
+  { move: "インパクト", state: "ヒット", cond: "ノーゲージ・強ディマコンボ",
+    answers: [a("6強K 強ディマ派生", "強ディマコンボ・簡単", "k165"), a("溜め4強P 4強P 強ディマ派生", "強ディマコンボ・+56F", "c1193")] },
+  { move: "無敵技", state: "ガードした", cond: "ノーゲージ・強ディマコンボ",
+    answers: [a("溜め5強P 6強K 強ディマ派生", "強ディマコンボ・+56F", "k204"), a("溜め5強P 4強P 強ディマ派生", "強ディマコンボ・+56F")],
+    alt: ["5強P 5中P 5中P 中ディマ派生", "溜め5強P 5中P 5中P 中ディマ派生"] },
+  { move: "相手の2強K", state: "ガードした", cond: "ノーゲージ",
+    answers: [
+      a("6中P 5弱K 弱ディマ派生", "基本・+31F", "c371"),
+      a("5強P 5中P 5中P 中ディマ派生", "届く相手だけ・+36F", "m181")
+    ] }
+];
+
+const ROUND = 10;
+const $ = id => document.getElementById(id);
+// 並びはテンキーと同じ。値は右向きの矢印を回す角度
+const DIRS = [["7", 225], ["8", 270], ["9", 315], ["4", 180], ["5", null], ["6", 0], ["1", 135], ["2", 90], ["3", 45]];
+const dirIcon = deg => `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${
+  deg === null ? '<circle cx="10" cy="10" r="4" fill="currentColor" />' : `<path d="M3 10h14M11 4l6 6-6 6" transform="rotate(${deg} 10 10)" />`}</svg>`;
+const DIR_NAMES = { 7: "後ろジャンプ", 8: "垂直ジャンプ", 9: "前ジャンプ", 4: "後ろ", 5: "方向なし", 6: "前", 1: "後ろ下", 2: "下", 3: "前下" };
+const SPECIALS = { "ディマ": "P", "グラディウス": "P", "クアドリガ": "K", "ファランクス": "P" };
+
+
+let round = [], index = 0, input = [], missed = [], score = 0;
+let dir = "5", special = null, charge = false;
+
+function matchLength(steps, answer) {
+  let i = 0;
+  while (i < answer.length && i < steps.length && steps[i].step === answer[i].step) i++;
+  return i;
+}
+
+function judge(q, input) {
+  const steps = canonical(input, q.move);
+  const answers = q.answers.map(x => canonical(x.steps, q.move));
+  const alts = (q.alt || []).map(x => canonical(x.split(" "), q.move));
+  const complete = list => list.find(x => matchLength(steps, x) === x.length);
+  const verdict = (result, count) => ({ result, judged: count < steps.length ? steps[count].raw : input.length });
+  const hit = complete(answers);
+  if (hit) return verdict("ok", hit.length);
+  const alt = complete(alts);
+  if (alt) return verdict("alt", alt.length);
+  const best = Math.max(...answers.map(x => matchLength(steps, x)));
+  if (best === steps.length) return verdict("short", best);
+  if (/ノーゲージ|使わない/.test(q.cond || "") && input.some(x => x === R || x.startsWith("OD")))
+    return { ...verdict("ng", steps.findIndex(x => x.step === R || x.step.startsWith("OD"))), reason: "Dゲージを使っている" };
+  const rows = analyze(q, input);
+  const stop = rows.find((row, i) => !row.ok && !(i < best && row.ok === null));
+  if (!stop) return verdict("alt", steps.length);
+  return { result: "ng", judged: stop.raw, reason: stop.ok === false ? "コンボがつながらない" : "マップの答えと違う" };
+}
+
+function compareReason(q, damage) {
+  if (q.answers.every(x => x.steps.at(-1) === "強ディマ派生") && !input.some(x => x.startsWith("強ディマ")))
+    return "つながるけど、強ディマコンボならさらに追撃できる";
+  const best = Math.max(...q.answers.map(x => comboDamage(q, x.steps) || 0));
+  if (!damage || !best) return "つながるけど、マップの答えは別";
+  if (damage < best) return "つながるけど、マップの答えの方がダメージが高い";
+  return damage > best ? "つながって、計算上のダメージはマップの答えより高い" : "つながって、計算上のダメージはマップの答えと同じ";
+}
+
+const STRENGTH = { "弱": "l-t", "中": "m-t", "強": "h-t" };
+const color = s => s.replace(/(?:溜め)?(?:J|\d)?([弱中強])(?:[PK]|ディマ|グラディウス|クアドリガ|ファランクス)(?:派生)?/g,
+  (m, c) => `<span class="${STRENGTH[c]}">${m}</span>`);
+const stepList = (steps, cls = () => "") => steps.map((s, i) => `<li class="${cls(i)}">${color(s)}</li>`).join("");
+
+const KIND_LABEL = { rush: "ラッシュ後", cancel: "キャンセル" };
+function rowHtml(q, row, i, known, showResult = true) {
+  // 派生とTCは当たれば必ず出せるので、フレームを比べる行にしない
+  if (["follow", "tc"].includes(row.kind) && row.ok) return "";
+  const s = starter(q);
+  const from = i === 0 && s.move ? `${q.move} ${q.state.replace("差し返し・", "").replace("近めで", "")}` : row.from;
+  const ok = row.ok === null && known ? true : row.ok;
+  let have = "", result = ok ? "つながる" : ok === false ? "つながらない" : "計算できない";
+  if (row.have !== null) {
+    have = row.kind === "link" ? `${row.have >= 0 ? "+" : ""}${row.have}F` : `${KIND_LABEL[row.kind]} ${Math.max(0, row.have)}F以内`;
+    if (row.ok === false) result = `${row.startup - row.have}F足りない`;
+  } else if (row.kind === "follow") have = "派生";
+  else if (row.kind === "chain") have = "連打キャンセル";
+  if (row.text) result = row.text;
+  const startup = row.startup && ["link", "rush", "cancel"].includes(row.kind) ? ` 発生${row.startup}F` : "";
+  return `<li><span>${from ? color(from) : ""} ${have ? `<b>${have}</b>` : ""}</span><span>→ ${color(row.name)}<b>${startup}</b></span>${showResult ? `<strong class="${ok === false ? "bad" : ""}">${result}</strong>` : ""}</li>`;
+}
+const damageText = d => d === null ? "" : `約${d.toLocaleString("ja-JP")}`;
+
+function answerHtml(q) {
+  return q.answers.map(x => {
+    const video = x.video
+      ? `<a href="https://www.youtube.com/watch?v=${VIDEOS[x.video[0]]}&t=${x.video.slice(1)}s" target="_blank" rel="noopener">動画</a>` : "";
+    return `<div class="answer"><ol class="steps">${stepList(x.steps)}</ol>
+      <ul class="frames">${rowHtml(q, analyze(q, x.steps)[0], 0, true, false)}</ul>
+      <p>${[x.note.replace(/\+(\d+)F/, "締めた後+$1F"), comboDamage(q, x.steps) && `ダメージ ${damageText(comboDamage(q, x.steps))}`].filter(Boolean).join("・")}　${video}</p></div>`;
+  }).join("");
+}
+
+function resetPick() { dir = "5"; special = null; charge = false; }
+
+function drawControls() {
+  const q = round[index];
+  document.querySelectorAll("#dirs button").forEach(b => b.setAttribute("aria-pressed", !special && b.dataset.dir === dir));
+  document.querySelectorAll("#specials button").forEach(b => b.setAttribute("aria-pressed", b.dataset.special === special));
+  document.querySelectorAll("#atk button").forEach(b => { b.disabled = !!special && SPECIALS[special] !== b.dataset.btn[1]; });
+  $("charge").setAttribute("aria-pressed", charge);
+  $("charge").disabled = !!special;
+  $("od").disabled = !special;
+  $("follow").disabled = input.length ? !FOLLOW_RE.test(input[input.length - 1]) : !FOLLOW_RE.test(q.move);
+  $("undo").disabled = $("submit").disabled = !input.length;
+  $("input").innerHTML = stepList(input);
+}
+
+function push(step) {
+  input.push(step);
+  resetPick();
+  drawControls();
+}
+
+function show() {
+  const q = round[index];
+  input = [];
+  resetPick();
+  $("progress").textContent = `${index + 1} / ${round.length}`;
+  $("move").innerHTML = color(q.move);
+  $("state").textContent = q.state;
+  $("cond").textContent = q.cond || "";
+  $("controls").hidden = $("undo").hidden = false;
+  $("result").hidden = true;
+  drawControls();
+  $("move").focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
+const VERDICTS = {
+  ok: ["○ 正解", ""],
+  alt: ["△ おしい", ""],
+  short: ["△ おしい", "まだ続きがある"],
+  ng: ["× 不正解", ""]
+};
+
+function submit() {
+  const q = round[index];
+  // 状況に含まれているラッシュを、もう一度入れた場合は数えない
+  if (q.state.endsWith(R) && input[0] === R) input.shift();
+  const r = judge(q, input);
+  if (r.result === "ok") score++;
+  else missed.push(q);
+  $("input").innerHTML = stepList(input, i => i < r.judged ? "" : r.result === "ng" && i === r.judged ? "ng" : "extra");
+  $("verdict").textContent = VERDICTS[r.result][0];
+  const damage = r.result === "ng" ? null : comboDamage(q, input.slice(0, r.judged));
+  $("reason").textContent = r.reason || (r.result === "alt" ? compareReason(q, damage) : VERDICTS[r.result][1]);
+  const last = r.result === "ng" ? r.judged : r.judged - 1;
+  $("frames").innerHTML = analyze(q, input).filter(row => row.raw <= last)
+    .map((row, i) => rowHtml(q, row, i, r.result !== "ng" || row.raw < r.judged)).join("");
+  $("damage").textContent = damage ? `ダメージ ${damageText(damage)}` : "";
+  $("answers").innerHTML = answerHtml(q);
+  $("next").textContent = index + 1 < round.length ? "次へ" : "結果を見る";
+  $("controls").hidden = $("undo").hidden = true;
+  $("result").hidden = false;
+  $("next").focus({ preventScroll: true });
+}
+
+function finish() {
+  $("play").hidden = true;
+  $("end").hidden = false;
+  $("progress").textContent = "";
+  $("score").innerHTML = `${score}<small> / ${round.length} 正解</small>`;
+  $("review").innerHTML = missed.length ? "<h3>間違えた問題</h3>" + missed.map(q =>
+    `<section><p class="q">${color(q.move)} ${q.state}${q.cond ? `（${q.cond}）` : ""}</p>${answerHtml(q)}</section>`).join("") : "";
+  $("score").focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
+function start() {
+  const pool = [...QUIZ];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  round = pool.slice(0, ROUND);
+  index = score = 0;
+  missed = [];
+  $("play").hidden = false;
+  $("end").hidden = true;
+  show();
+}
+
+$("specials").innerHTML = Object.keys(SPECIALS).map(s => `<button data-special="${s}">${s}</button>`).join("");
+$("dirs").innerHTML = DIRS.map(([d, deg]) => `<button data-dir="${d}" aria-label="${DIR_NAMES[d]}">${dirIcon(deg)}</button>`).join("");
+$("atk").innerHTML = ["弱P", "中P", "強P", "弱K", "中K", "強K"].map((b, i) => `<button class="${"lmh"[i % 3]}" data-btn="${b}">${b}</button>`).join("");
+
+$("specials").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  special = special === b.dataset.special ? null : b.dataset.special;
+  charge = false;
+  drawControls();
+});
+$("dirs").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  dir = b.dataset.dir;
+  special = null;
+  drawControls();
+});
+$("atk").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (special) return push(b.dataset.btn[0] + special);
+  // 後ろ下・前下は、3強P（中段）以外はしゃがみ技として出る
+  const d = dir >= "7" ? "J" : dir === "1" || (dir === "3" && b.dataset.btn !== "強P") ? "2" : dir;
+  // 専用の技がある方向以外は、立ち技として出る
+  const normal = (d === "4" && b.dataset.btn !== "強P") || (d === "6" && !["中P", "強K"].includes(b.dataset.btn)) ? "5" : d;
+  push((charge ? "溜め" : "") + normal + b.dataset.btn);
+});
+$("charge").addEventListener("click", () => { charge = !charge; drawControls(); });
+$("od").addEventListener("click", () => push("OD" + special));
+$("rush").addEventListener("click", () => push(R));
+$("follow").addEventListener("click", () => {
+  input.length ? push(input.pop() + "派生") : push("派生");
+});
+$("undo").addEventListener("click", () => { input.pop(); drawControls(); });
+$("submit").addEventListener("click", submit);
+$("next").addEventListener("click", () => { ++index < round.length ? show() : finish(); });
+$("again").addEventListener("click", start);
+
+start();
+</script>
+</body>
+</html>
