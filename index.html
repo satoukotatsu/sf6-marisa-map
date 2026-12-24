@@ -126,6 +126,17 @@
   .video:hover rect, .video:focus-visible rect { fill: #f87171; }
   .legend .video { width: 20px; height: 15px; }
 
+  .fighter { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  .head { fill: currentColor; stroke: none; }
+  .torso { stroke-width: 11; }
+  .leg { stroke-width: 7; }
+  .arm { stroke-width: 5; }
+  .fighter.me { color: #3b82f6; }
+  .fighter.enemy { color: #ef4444; }
+  .fighter.before { opacity: 0.4; }
+  .headband { fill: none; stroke: #ffffff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .legend .range { width: 56px; height: 34px; }
+
   .str-l { fill: #60a5fa; color: #60a5fa; }
   .str-m { fill: #facc15; color: #facc15; }
   .str-h { fill: #f87171; color: #f87171; }
@@ -201,6 +212,19 @@
   </div>
 </div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="poseStand"><path class="arm" d="M0 26L6 33L12 27" /><path class="leg" d="M-3 38L-10 48L-15 58M-1 38L9 47L8 58" /><path class="torso" d="M2 26L-2 37" /><circle class="head" cx="5" cy="12" r="6.5" /><path class="arm" d="M3 25L11 31L17 22" /></g>
+    <g id="poseThrow"><path class="leg" d="M-3 39L-12 48L-19 58M-1 39L10 46L11 58" /><path class="torso" d="M7 27L-2 38" /><circle class="head" cx="12" cy="13" r="6.5" /><path class="arm" d="M8 25L18 25L28 22M8 29L18 32L28 31" /></g>
+    <g id="poseBack"><path class="leg" d="M0 38L-6 48L-10 58M1 38L10 46L15 57" /><path class="torso" d="M-4 26L0 37" /><circle class="head" cx="-6" cy="12" r="6.5" /><path class="arm" d="M-3 25L5 30L9 21" /></g>
+    <path id="headband" class="headband" d="M5.5 -3.5L-5.5 -2.5Q-10 -7 -15 -4M-5.5 -2.5Q-9 0 -14 3" />
+    <g id="rangeBase"><rect width="112" height="66" rx="8" fill="#1f2937" /><path d="M6 62H106" stroke="#4b5563" stroke-width="2" /><path d="M44 62H106" stroke="#f59e0b" stroke-width="4" /></g>
+    <symbol id="range-out" viewBox="0 0 112 66"><use href="#rangeBase" /><g transform="translate(23 0)"><use href="#poseStand" class="fighter me" /><use href="#headband" x="5" y="12" /></g><use href="#poseStand" class="fighter enemy" transform="translate(88 0) scale(-1 1)" /></symbol>
+    <symbol id="range-shimmy" viewBox="0 0 112 66"><use href="#rangeBase" /><use href="#poseStand" x="47" class="fighter me before" /><g transform="translate(23 0)"><use href="#poseBack" class="fighter me" /><use href="#headband" x="-6" y="12" /></g><use href="#poseThrow" class="fighter enemy" transform="translate(88 0) scale(-1 1)" /></symbol>
+    <symbol id="range-caught" viewBox="0 0 112 66"><use href="#rangeBase" /><use href="#poseBack" x="56" class="fighter me" /><use href="#headband" x="50" y="12" /><use href="#poseThrow" class="fighter enemy" transform="translate(88 0) scale(-1 1)" /><path d="M59 14l2.5 7 7-2-4 6 6 4-7 1-1 7-4-5.5-6 3 2-7-6-3 7-2z" fill="#f59e0b" /></symbol>
+  </defs>
+</svg>
+
 <div class="legend">
   <span class="legend-item"><span class="dot" style="background: var(--chart-1, #e07a5f);"></span>始動</span>
   <span class="legend-item"><span class="dot" style="background: var(--success, #22c55e);"></span>Hit / コンボ・起き攻め</span>
@@ -210,6 +234,8 @@
   <span class="legend-item"><span class="dot" style="background: var(--muted-foreground, #9ca3af);"></span>立ち回りへ戻る</span>
   <span class="legend-item"><b class="str-l">弱</b><b class="str-m">中</b><b class="str-h">強</b></span>
   <span class="legend-item"><svg class="video" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" rx="5" /><path d="M 9 4 l 8 5 l -8 5 z" /></svg>動画</span>
+  <span class="legend-item"><svg class="range" aria-hidden="true"><use href="#range-out" /></svg>投げ間合いの外</span>
+  <span class="legend-item"><svg class="range" aria-hidden="true"><use href="#range-shimmy" /></svg>シミーできる</span>
   <span style="margin-left:auto; opacity:0.85;">※ 横スクロール／上のボタンで技別表示・全体縮小が可能</span>
 </div>
 
@@ -1022,6 +1048,15 @@ const TONE_STYLES = {
   neutral: { fill: "var(--background, transparent)", stroke: "var(--border, rgba(148,163,184,0.5))" }
 };
 
+const RANGE_W = 56;
+const RANGE_H = 34;
+function rangeOf(node) {
+  if (/投げ間合いの外/.test(node.label + (node.sub || ""))) return "out";
+  // sub には「シミーされやすい」など相手側の行動も書くので、label だけを見る
+  if (/シミー/.test(node.label)) return "shimmy";
+  return "";
+}
+
 let currentBranch = "all";
 let fitMode = false;
 
@@ -1064,6 +1099,11 @@ function layoutTree(svg, root) {
     const subW = node.sub ? measureSvgTextWidth(svg, node.sub, "node-sub") : 0;
     node._w = Math.max(mainW, subW) + PAD_X * 2;
     node._h = node.sub ? (isRoot ? 46 : 40) : 28;
+    node._range = rangeOf(node);
+    if (node._range) {
+      node._w += RANGE_W;
+      node._h = Math.max(node._h, RANGE_H + 6);
+    }
     if (collapsible.has(node._id)) node._w += 20;
     if (node.video) node._w += 26;
     if (collapsed.has(node._id)) {
@@ -1149,12 +1189,15 @@ function render() {
     const labelCls = isRoot ? "node-label root-text" : (isBranch ? "node-label branch-text" : "node-label");
     const textY = node.sub ? (node._y + (isRoot ? 21 : 18)) : (node._y + node._h / 2 + 4.5);
 
+    const textX = node._x + 14 + (node._range ? RANGE_W : 0);
+
     nodes.push(`
       <g class="node-group${canToggle ? " toggle" : ""}" data-id="${node._id}"${canToggle ? ` role="button" tabindex="0" aria-expanded="${!node._closed}"` : ""}>
         <rect class="node-box" x="${node._x}" y="${node._y}" width="${node._w}" height="${node._h}"
           style="fill:${st.fill};stroke:${st.stroke};" />
-        <text class="${labelCls}" x="${node._x + 14}" y="${textY}">${colorStrength(node.label)}</text>
-        ${node.sub ? `<text class="node-sub" x="${node._x + 14}" y="${node._y + node._h - 8}" style="${isRoot ? "fill:var(--primary-foreground,#fff);opacity:0.9;" : ""}">${colorStrength(node.sub)}</text>` : ""}
+        ${node._range ? `<use href="#range-${node._range}" x="${node._x + 4}" y="${node._y + (node._h - RANGE_H) / 2}" width="${RANGE_W}" height="${RANGE_H}" />` : ""}
+        <text class="${labelCls}" x="${textX}" y="${textY}">${colorStrength(node.label)}</text>
+        ${node.sub ? `<text class="node-sub" x="${textX}" y="${node._y + node._h - 8}" style="${isRoot ? "fill:var(--primary-foreground,#fff);opacity:0.9;" : ""}">${colorStrength(node.sub)}</text>` : ""}
         ${node.video ? `<a class="video" href="${videoUrl(node.video)}" target="_blank" rel="noopener" aria-label="動画"><rect x="${node._x + node._w - (canToggle ? 50 : 30)}" y="${node._y + node._h / 2 - 9}" width="24" height="18" rx="5" /><path d="M ${node._x + node._w - (canToggle ? 41 : 21)} ${node._y + node._h / 2 - 5} l 8 5 l -8 5 z" /></a>` : ""}
         ${canToggle ? `<text class="toggle-mark" x="${node._x + node._w - 14}" y="${node._y + node._h / 2 + 5}" text-anchor="middle">${node._closed ? "+" : "−"}</text>` : ""}
       </g>
