@@ -36,7 +36,17 @@
   .situation { padding: 24px 0 16px; }
   .situation h2 { font-size: clamp(32px, 9vw, 48px); line-height: 1.2; margin: 0; font-weight: 700; }
   .situation h2:focus { outline: none; }
-  .state { font-size: 24px; font-weight: 700; margin: 4px 0 0; color: var(--accent); }
+  .state { font-size: 24px; font-weight: 700; margin: 4px 0 0; }
+  /* 帯の色は、ゲーム画面の「COUNTER」「PUNISH COUNTER」の表示を測った値 */
+  .state.counter { --band: #a0853f; --edge: #b5a357; }
+  .state.punish { --band: #9b5e40; --edge: #c3815b; }
+  .state.counter, .state.punish {
+    color: #fff; margin: 8px -16px 0; padding: 4px 16px;
+    background:
+      linear-gradient(90deg, var(--edge) 45%, transparent) top / 100% 2px no-repeat,
+      linear-gradient(90deg, var(--edge) 45%, transparent) bottom / 100% 2px no-repeat,
+      linear-gradient(90deg, var(--band) 45%, transparent);
+  }
   .cond { font-size: 14px; color: var(--muted); margin: 8px 0 0; min-height: 21px; }
 
   .steps { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; list-style: none; margin: 0; padding: 0; }
@@ -59,7 +69,8 @@
 
   .pad { display: grid; grid-template-columns: 148px 1fr; gap: 16px; margin-top: 16px; }
   .dirs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .dirs button { padding: 0; display: grid; place-items: center; }
+  .dirs button { padding: 0; display: grid; place-items: center; position: relative; }
+  .dirs span { position: absolute; right: 4px; bottom: 2px; font-size: 12px; line-height: 1; font-weight: 400; }
   .atk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .atk button { font-size: 18px; border-width: 2px; }
   .atk .l { border-color: var(--l); }
@@ -80,8 +91,9 @@
   .frames:empty { display: none; }
   .answer .frames { margin-top: 8px; }
   .damage { margin: 8px 0 0; font-size: 14px; }
-  .answers { margin-top: 24px; }
-  .answers h3, .review h3 { font-size: 14px; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+  .answers { margin-top: 32px; border: 1px solid var(--line); border-radius: 8px; padding: 16px 16px 0; }
+  .answers h3, .review h3, .mine { font-size: 14px; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+  .answers h3 { color: var(--text); }
   .answer { margin-bottom: 16px; }
   .answer p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
   .answer p a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); }
@@ -109,6 +121,7 @@
       <p class="state" id="state"></p>
       <p class="cond" id="cond"></p>
     </div>
+    <h3 class="mine" id="mine" hidden>あなたの答え</h3>
     <div class="entry">
       <ol class="steps" id="input" aria-label="回答" aria-live="polite"></ol>
       <button id="undo" aria-label="1つ消す">⌫</button>
@@ -292,12 +305,17 @@ function rowHtml(q, row, i, known, showResult = true) {
 }
 const damageText = d => d === null ? "" : `約${d.toLocaleString("ja-JP")}`;
 
-function answerHtml(q) {
+function advantageHtml(q) {
+  const { have, kind } = analyze(q, q.answers[0].steps)[0];
+  return kind === "link" && have !== null ? `<li><span>${color(q.move)} ${q.state} <b>${have >= 0 ? "+" : ""}${have}F</b></span></li>` : "";
+}
+
+function answerHtml(q, brief = false) {
   return q.answers.map(x => {
     const video = x.video
       ? `<a href="https://www.youtube.com/watch?v=${VIDEOS[x.video[0]]}&t=${x.video.slice(1)}s" target="_blank" rel="noopener">動画</a>` : "";
     return `<div class="answer"><ol class="steps">${stepList(x.steps)}</ol>
-      <ul class="frames">${rowHtml(q, analyze(q, x.steps)[0], 0, true, false)}</ul>
+      <ul class="frames">${brief ? "" : rowHtml(q, analyze(q, x.steps)[0], 0, true, false)}</ul>
       <p>${[x.note.replace(/\+(\d+)F/, "締めた後+$1F"), comboDamage(q, x.steps) && `ダメージ ${damageText(comboDamage(q, x.steps))}`].filter(Boolean).join("・")}　${video}</p></div>`;
   }).join("");
 }
@@ -330,8 +348,10 @@ function show() {
   $("progress").textContent = `${index + 1} / ${round.length}`;
   $("move").innerHTML = color(q.move);
   $("state").textContent = q.state;
+  $("state").className = "state" + (q.state.includes("パニッシュカウンター") ? " punish" : q.state.includes("カウンター") ? " counter" : "");
   $("cond").textContent = q.cond || "";
   $("controls").hidden = $("undo").hidden = false;
+  $("mine").hidden = true;
   $("result").hidden = true;
   drawControls();
   $("move").focus({ preventScroll: true });
@@ -357,12 +377,14 @@ function submit() {
   const damage = r.result === "ng" ? null : comboDamage(q, input.slice(0, r.judged));
   $("reason").textContent = r.reason || (r.result === "alt" ? compareReason(q, damage) : VERDICTS[r.result][1]);
   const last = r.result === "ng" ? r.judged : r.judged - 1;
-  $("frames").innerHTML = analyze(q, input).filter(row => row.raw <= last)
+  const brief = r.result === "ok";
+  $("frames").innerHTML = brief ? advantageHtml(q) : analyze(q, input).filter(row => row.raw <= last)
     .map((row, i) => rowHtml(q, row, i, r.result !== "ng" || row.raw < r.judged)).join("");
   $("damage").textContent = damage ? `ダメージ ${damageText(damage)}` : "";
-  $("answers").innerHTML = answerHtml(q);
+  $("answers").innerHTML = answerHtml(q, brief);
   $("next").textContent = index + 1 < round.length ? "次へ" : "結果を見る";
   $("controls").hidden = $("undo").hidden = true;
+  $("mine").hidden = false;
   $("result").hidden = false;
   $("next").focus({ preventScroll: true });
 }
@@ -393,7 +415,7 @@ function start() {
 }
 
 $("specials").innerHTML = Object.keys(SPECIALS).map(s => `<button data-special="${s}">${s}</button>`).join("");
-$("dirs").innerHTML = DIRS.map(([d, deg]) => `<button data-dir="${d}" aria-label="${DIR_NAMES[d]}">${dirIcon(deg)}</button>`).join("");
+$("dirs").innerHTML = DIRS.map(([d, deg]) => `<button data-dir="${d}" aria-label="${DIR_NAMES[d]}">${dirIcon(deg)}<span>${d}</span></button>`).join("");
 $("atk").innerHTML = ["弱P", "中P", "強P", "弱K", "中K", "強K"].map((b, i) => `<button class="${"lmh"[i % 3]}" data-btn="${b}">${b}</button>`).join("");
 
 $("specials").addEventListener("click", e => {
